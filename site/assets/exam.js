@@ -95,7 +95,9 @@ function setup() {
   stopClock();
   document.body.dataset.view = "setup";
   const last = store.get("localStorage", lastKey(id));
-  const session = store.get("sessionStorage", sessionKey(id));
+  const stored = store.get("sessionStorage", sessionKey(id));
+  const session = stored && stored.order && stored.order.every((n) => byN[n]) ? stored : null;
+  if (stored && !session) store.del("sessionStorage", sessionKey(id));
   const want = params.get("m");
   const mode = want === "practice" || want === "exam" ? want : prefs.mode || "exam";
   const pick = String(prefs.pick || "all");
@@ -116,7 +118,7 @@ function setup() {
       <div><dt>参考限时</dt><dd>${limit ? `${limit} 分钟` : "不限时"}</dd></div>
       <div><dt>考试费</dt><dd>${exam.fee}</dd></div>
       <div><dt>正式题量</dt><dd>${exam.items} 题</dd></div>
-      <div><dt>正式时长</dt><dd>${exam.minutes} 分钟</dd></div>
+      <div><dt>正式时长</dt><dd>${exam.minutes ? `${exam.minutes} 分钟` : "无倒计时"}</dd></div>
       <div><dt>正式题型</dt><dd>${exam.multi ? "含多选" : "单选"}</dd></div>
     </dl>
     <section class="how">
@@ -125,8 +127,8 @@ function setup() {
       ${opt("mode", "exam", "考试", "计时，交卷后统一批改", mode === "exam")}
       ${opt("mode", "practice", "练习", "不计时，每题选完立刻批改", mode === "practice")}
     </div></div>
-    <div class="set" id="set-timer"${mode === "exam" && exam.pace ? "" : " hidden"}><p class="lab" id="l-timer">计时</p><div class="seg" role="radiogroup" aria-labelledby="l-timer">
-      ${opt("timer", "1", "开", `参考限时 ${limit} 分钟`, timerOn)}
+    <div class="set" id="set-timer"><p class="lab" id="l-timer">计时</p><div class="seg" role="radiogroup" aria-labelledby="l-timer">
+      ${opt("timer", "1", "开", limit ? `参考限时 ${limit} 分钟` : "这门评估不计时", timerOn)}
       ${opt("timer", "0", "关", "只记录用时", !timerOn)}
     </div></div>
     <div class="set"><p class="lab" id="l-pick">题量</p><div class="seg" role="radiogroup" aria-labelledby="l-pick">
@@ -147,8 +149,16 @@ function setup() {
     <p class="note">报名前提：${esc(exam.prereq)}</p>
     </section>
   </div>`;
+  syncTimerSet(mode);
   app.focus({ preventScroll: true });
   window.scrollTo(0, 0);
+}
+
+// 练习模式和不开计时的评估里，「计时」这一组留在原位但变灰，下面的内容不会上下跳。
+function syncTimerSet(mode) {
+  const off = mode !== "exam" || exam.pace === 0;
+  $("#set-timer").classList.toggle("off", off);
+  for (const input of app.querySelectorAll("#set-timer input")) input.disabled = off;
 }
 
 const correctOf = (r) => r.order.filter((n) => r.ans[n] === (byN[n] || [])[5]).length;
@@ -289,7 +299,7 @@ function setRail(open) {
 
 function confirmSubmit() {
   const un = S.order.length - answered();
-  $("#dlg-b").innerHTML = `<h2 class="h2 hei" id="dlg-t">${ui.hei.submit}</h2><p>已答 <b>${answered()}</b> 题，未答 <b>${un}</b> 题${S.flags.length ? `，标记 <b>${S.flags.length}</b> 题` : ""}。交卷后立刻批改，不能再改答案。</p><div class="btn-row"><button type="button" class="btn" id="dlg-x">继续答题</button><button type="button" class="btn pri" id="dlg-ok">${ui.hei.confirmSubmit}</button></div>`;
+  $("#dlg-b").innerHTML = `<h2 class="h2 hei" id="dlg-t">${ui.hei.submit}</h2><p>已答 <b>${answered()}</b> 题，未答 <b>${un}</b> 题${S.flags.length ? `，标记 <b>${S.flags.length}</b> 题` : ""}。交卷后立刻批改，不能再改答案。</p><div class="btn-row"><button type="button" class="btn ghost" id="dlg-drop">放弃本次</button><button type="button" class="btn" id="dlg-x">继续答题</button><button type="button" class="btn pri" id="dlg-ok">${ui.hei.confirmSubmit}</button></div>`;
   dlg.showModal();
 }
 
@@ -300,6 +310,15 @@ function finish(timedOut = false) {
   S = null;
   if (dlg.open) dlg.close();
   results(r);
+}
+
+// 放弃：清掉进行中的考试，不记成绩。
+function abandon() {
+  stopClock();
+  store.del("sessionStorage", sessionKey(id));
+  S = null;
+  if (dlg.open) dlg.close();
+  setup();
 }
 
 function results(r) {
@@ -329,8 +348,7 @@ function results(r) {
   const weak = agg.filter((d) => d.total && d.ok < d.total).sort((a, b) => a.ok / a.total - b.ok / b.total || b.w - a.w)[0];
   app.innerHTML = `
   <div class="sheet enter">
-    <div class="stamp" aria-hidden="true">${ui.hei.stamp}</div>
-    <div class="fields"><span><b>科目</b>${esc(exam.code)}</span><span><b>模式</b>${r.mode === "exam" ? `考试${r.limit ? `，限时 ${Math.round(r.limit / 60)} 分钟` : "，不计时"}` : "练习"}</span><span><b>批改日期</b>${day(r.endedAt)}</span></div>
+    <div class="fields"><span><b>科目</b>${esc(exam.code)}</span><span><b>模式</b>${r.mode === "exam" ? `考试${r.limit ? `，限时 ${Math.round(r.limit / 60)} 分钟` : "，不计时"}` : "练习"}</span><span><b>批改日期</b>${day(r.endedAt)}</span><div class="stamp" aria-hidden="true">${ui.hei.stamp}</div></div>
     <h1 class="h1 hei">${ui.hei.headings[3]}</h1>
     <div class="scoreboard">
       <p class="score"><span class="pen pen-score">${sc}</span><span class="of">/ 1000</span></p>
@@ -345,13 +363,13 @@ function results(r) {
     </dl>
     <p class="note">${notes.join(" ")}</p>
     <h2 class="h2 hei">${ui.hei.headings[5]}</h2>
-    <div class="rail graded" aria-hidden="true">${rows.map((x, i) => `<span class="cell ${x.c === x.q[5] ? "ok" : "bad"}">${x.c === x.q[5] ? TICK : CROSS}</span>`).join("")}</div>
+    <div class="rail graded">${rows.map((x, i) => { const ok = x.c === x.q[5]; return `<a class="cell ${ok ? "ok" : "bad"}" href="#rev-${i}" aria-label="第 ${i + 1} 题，${ok ? "答对" : x.c < 0 ? "未作答" : "答错"}">${ok ? TICK : CROSS}</a>`; }).join("")}</div>
     <p class="sr-only">答对 ${correct} 题，答错 ${wrong - unanswered} 题，未作答 ${unanswered} 题。</p>
     ${agg.length ? `<h2 class="h2 hei">${ui.hei.headings[6]}</h2><table class="tbl dom"><thead><tr><th>领域</th><th>正确率</th><th>答对</th><th>官方权重</th></tr></thead><tbody>${agg.map((d) => `<tr${d === weak ? ' class="weak"' : ""}><td>${esc(d.name)}${d === weak ? ` <span class="pen pen-note">${ui.pen.weak}</span>` : ""}</td><td><span class="bar"><i style="--w:${d.total ? Math.round((d.ok / d.total) * 100) : 0}%"></i></span></td><td class="num">${d.ok} / ${d.total}</td><td class="num">${d.w}%</td></tr>`).join("")}</tbody></table>` : ""}
     <h2 class="h2 hei">${ui.hei.headings[7]}</h2>
     <div class="seg" role="radiogroup" aria-label="筛选题目">
       <label><input type="radio" name="filter" value="all" checked data-filter><i class="b"></i>全部<span class="l">${n}</span></label>
-      <label><input type="radio" name="filter" value="bad" data-filter><i class="b"></i>只看错题<span class="l">${wrong}</span></label>
+      <label><input type="radio" name="filter" value="bad" data-filter><i class="b"></i>只看错题<span class="l">${wrong - unanswered}</span></label>
       <label><input type="radio" name="filter" value="un" data-filter><i class="b"></i>只看未答<span class="l">${unanswered}</span></label>
     </div>
     ${wrong === 0 ? `<p class="pen pen-xl say">${ui.pen.perfect}</p>` : ""}
@@ -368,7 +386,7 @@ function results(r) {
 function revHTML({ q, c }, i) {
   const [num, , tag, stem, options, answer, reason] = q;
   const ok = c === answer;
-  const state = ok ? "ok" : "bad";
+  const state = ok ? "ok" : c < 0 ? "un" : "bad";
   const show = new Set([answer]);
   if (c >= 0) show.add(c);
   const opts = options.map((text, k) => `
@@ -378,7 +396,7 @@ function revHTML({ q, c }, i) {
     ? `<p class="pen">${esc(praiseFor(id, num))}</p>`
     : `<p>${c < 0 ? `${ui.pen.skipped}。` : ""}正确答案是 <b>${L[answer]}</b>。${esc(reason)}</p>`;
   return `
-    <article class="rev" data-state="${state}" data-answered="${c >= 0 ? 1 : 0}">
+    <article class="rev" id="rev-${i}" data-state="${state}" data-answered="${c >= 0 ? 1 : 0}">
       ${ok ? TICK : CROSS}
       <div>
         <div class="rev-head"><span class="q-no">第 ${i + 1} 题${num === i + 1 ? "" : `<small> 原卷第 ${num} 题</small>`}</span><span class="tag">${esc(tag)}</span><span class="pen">${ok ? ui.pen.right : c < 0 ? ui.pen.skipped : ui.pen.wrong}</span></div>
@@ -451,11 +469,11 @@ app.addEventListener("change", (e) => {
       $(".actions").insertAdjacentHTML("beforebegin", feedback(byN[num], S.ans[num]));
     }
   }
-  if (input.name === "mode") $("#set-timer").hidden = !(input.value === "exam" && exam.pace > 0);
+  if (input.name === "mode") syncTimerSet(input.value);
   if (input.name === "filter") {
     const f = input.value;
     for (const rev of app.querySelectorAll(".rev")) {
-      rev.hidden = f === "bad" ? rev.dataset.state !== "bad" : f === "un" ? rev.dataset.answered !== "0" : false;
+      rev.hidden = f === "bad" ? rev.dataset.state !== "bad" : f === "un" ? rev.dataset.state !== "un" : false;
     }
   }
 });
@@ -488,9 +506,14 @@ document.addEventListener("click", (e) => {
     button.parentElement.remove();
   }
   if (button.hasAttribute("data-copy")) copyPrompt(+button.dataset.copy, +button.dataset.chosen, button);
+  if (button.matches("a.cell")) {
+    const target = $(button.getAttribute("href"));
+    if (target && target.hidden) app.querySelector('input[name=filter][value=all]').click();
+  }
 });
 
 $("#dlg").addEventListener("click", (e) => {
+  if (e.target.id === "dlg-drop") abandon();
   if (e.target.id === "dlg-ok") finish();
   if (e.target.id === "dlg-x") dlg.close();
 });
@@ -513,7 +536,7 @@ document.addEventListener("keydown", (e) => {
   if (onControl || e.repeat) return;
   if (k === "Enter") { e.preventDefault(); S.i === S.order.length - 1 ? confirmSubmit() : go(S.i + 1); return; }
   if (onOption) return; // 焦点在选项上时，方向键保持单选框的原生行为
-  if (k === "ArrowRight") { e.preventDefault(); go(S.i + 1); }
+  if (k === "ArrowRight") { e.preventDefault(); S.i === S.order.length - 1 ? confirmSubmit() : go(S.i + 1); }
   if (k === "ArrowLeft") { e.preventDefault(); go(S.i - 1); }
   if (k.toLowerCase() === "f") { e.preventDefault(); $("#flag").click(); }
 });

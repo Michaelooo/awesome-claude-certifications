@@ -10,6 +10,7 @@
   --ink-2: #4b4b46;
   --graphite: #6b6b64;
   --rule: #cdcfcc;
+  --rule-2: #8f918c;
   --pencil: #2b2b28;
   --red: #c9281a;
   --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -60,7 +61,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em
 .where { display: block; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .where code { font: 600 13px/1 var(--mono); margin-right: 8px; }
 .timer { font: 600 16px/1 var(--mono); min-width: 5.4ch; text-align: center; }
-.timer.low { color: var(--red); }
+.timer.low { background: var(--ink); color: var(--paper); padding: 3px 6px; } /* 最后五分钟：反白，不占用红笔 */
 
 /* 答题卡：纸面、印刷外框、四角定位点 */
 .sheet {
@@ -113,7 +114,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em
 .opt.on, .opt:has(input:checked) { border-color: var(--ink); background: var(--tint); }
 .opt .l { font: 600 14px/1.65 var(--mono); color: var(--ink-2); padding-top: 1px; }
 .opt.locked { cursor: default; }
-.opt-static { grid-template-columns: 20px minmax(0, 1fr) auto; cursor: default; border-color: var(--rule); }
+.opt-static { grid-template-columns: 20px minmax(0, 1fr) auto; cursor: default; border-color: var(--rule-2); }
 .opt-static:hover { background: transparent; }
 .opt-static.key { border-color: var(--ink); background: var(--tint); font-weight: 600; }
 .opt-static .l { padding-top: 0; }
@@ -140,7 +141,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em
 .btn:hover { background: var(--tint); text-decoration: none; }
 .btn.pri { background: var(--ink); color: var(--paper); font: 900 15px/1 var(--hei); letter-spacing: .06em; padding: 0 22px; }
 .btn.pri:hover { background: #000; }
-.btn.ghost { border-color: var(--rule); color: var(--ink-2); }
+.btn.ghost { border-color: var(--rule-2); color: var(--ink-2); }
 .btn.sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
 .btn.wide { width: 100%; }
 .btn[disabled] { background: var(--tint); border-color: var(--rule); color: var(--graphite); cursor: not-allowed; }
@@ -173,6 +174,8 @@ dl.stats dd { font-size: 20px; }
 /* 设置项、提示条、选择清单、折叠表 */
 .set { margin-top: 16px; }
 .set .lab { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 8px; }
+.set.off .seg label { border-color: var(--rule-2); color: var(--ink-2); cursor: not-allowed; }
+.set.off .seg label .l { color: var(--graphite); }
 .seg label .l { margin-left: 2px; }
 .banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 18px 0 4px; padding: 12px 14px; border: 1.5px solid var(--ink); background: var(--tint); }
 .banner p { flex: 1 1 260px; font-size: 14px; }
@@ -182,7 +185,7 @@ dl.stats dd { font-size: 20px; }
 details { margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 12px; }
 summary { font-size: 14px; font-weight: 600; cursor: pointer; }
 details[open] summary { margin-bottom: 10px; }
-.note { font-size: 13px; line-height: 1.7; color: var(--ink-2); margin-top: 10px; }
+.note { font-size: 13px; line-height: 1.7; color: var(--ink-2); margin-top: 10px; max-width: 44em; }
 .note:has(.btn) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .pen-note { font-size: 26px; line-height: 1; margin: 0 4px; }
 .pen-word { font-size: 1.35em; margin-right: 4px; }
@@ -201,12 +204,14 @@ details[open] summary { margin-bottom: 10px; }
 /* 红笔 */
 .pen { font-family: var(--pen); font-weight: 400; color: var(--red); line-height: 1.25; }
 .pen-xl { font-size: clamp(28px, 5vw, 40px); }
-.pen-score { font-size: clamp(84px, 17vw, 156px); line-height: .95; display: inline-block; transform: rotate(-3deg); transform-origin: 55% 60%; }
+.pen-score { font-size: clamp(72px, 12vw, 96px); line-height: .95; display: inline-block; transform: rotate(-3deg); transform-origin: 55% 60%; }
+.fields .pen { font-size: 22px; line-height: 1; margin: 0 1px; }
 .mark { width: 22px; height: 22px; flex: none; color: var(--red); }
 .mark path { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .mark.lg { width: 34px; height: 34px; }
+/* 印章待在字段行的末尾（文档流里），不会压到别的字 */
 .stamp {
-  position: absolute; right: clamp(16px, 4vw, 40px); top: 12px; pointer-events: none;
+  display: inline-block; flex: none; align-self: center; margin: 0 8px 0 auto; pointer-events: none;
   font: 900 14px/1 var(--hei); letter-spacing: .3em; color: var(--red); border: 2.5px solid var(--red);
   padding: 8px 8px 8px 12px; transform: rotate(-7deg);
 }
@@ -215,7 +220,7 @@ details[open] summary { margin-bottom: 10px; }
 .rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .cell {
   position: relative; aspect-ratio: 1; display: grid; place-items: center; min-width: 0; padding: 0;
-  border: 1.5px solid var(--rule); background: var(--paper); color: var(--ink-2); font: 500 14px/1 var(--mono);
+  border: 1.5px solid var(--rule-2); background: var(--paper); color: var(--ink-2); font: 500 14px/1 var(--mono);
 }
 .cell:hover { border-color: var(--ink); color: var(--ink); }
 .cell.done { border-color: var(--ink); color: var(--ink); }
@@ -226,7 +231,7 @@ details[open] summary { margin-bottom: 10px; }
 .cell.ok, .cell.bad { border-color: var(--red); }
 .cell.ok::after, .cell.bad::after { display: none; }
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 12px; font-size: 12.5px; color: var(--ink-2); }
-.legend i { display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--rule); vertical-align: -1px; margin-right: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--rule-2); vertical-align: -1px; margin-right: 6px; }
 .legend .d { border-color: var(--ink); background: radial-gradient(circle at 70% 70%, var(--pencil) 0 3px, transparent 3.5px); }
 .legend .f { border-color: var(--ink); background: linear-gradient(135deg, var(--ink) 0 50%, transparent 50%); }
 .legend .c { outline: 1.5px solid var(--ink); outline-offset: 2px; }
@@ -236,6 +241,9 @@ details[open] summary { margin-bottom: 10px; }
 .bar .sum { margin-left: auto; font-size: 13px; color: var(--ink-2); }
 .bar .sum b { color: var(--ink); font-weight: 600; }
 .catalog .c-name .name { display: block; }
+.catalog .name code { display: block; margin-left: 0; }
+.foot-line { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 12px; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.foot-line b { color: var(--ink); font-weight: 600; }
 .catalog .c-who { color: var(--ink-2); }
 .catalog td.num { text-align: right; }
 .catalog .c-last .muted { display: block; font-size: 12px; }
@@ -249,7 +257,7 @@ details[open] summary { margin-bottom: 10px; }
 dl.rules { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin-top: 4px; font-size: 15px; }
 dl.rules > * { padding: 10px 0; border-bottom: 1px solid var(--rule); }
 dl.rules dt { font-weight: 600; padding-right: 28px; }
-dl.rules dd { color: var(--ink-2); line-height: 1.7; }
+dl.rules dd { color: var(--ink-2); line-height: 1.7; max-width: 44em; }
 dl.rules b { color: var(--ink); }
 @media (max-width: 1000px) {
   .catalog thead { display: none; }
@@ -290,7 +298,7 @@ dialog::backdrop { background: rgba(23, 23, 21, .45); }
 .q-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
 .q-no { font: 600 15px/1 var(--mono); }
 .q-no small { color: var(--graphite); font-weight: 500; }
-.tag { font-size: 12px; line-height: 1.5; border: 1px solid var(--rule); padding: 3px 8px; color: var(--ink-2); }
+.tag { font-size: 12px; line-height: 1.5; border: 1px solid var(--rule-2); padding: 3px 8px; color: var(--ink-2); }
 .q-head .flag { margin-left: auto; }
 .stem { font-size: 18px; line-height: 1.75; margin-top: 16px; text-wrap: pretty; }
 .actions { display: flex; gap: 10px; align-items: center; margin-top: 24px; }
@@ -298,7 +306,8 @@ dialog::backdrop { background: rgba(23, 23, 21, .45); }
 .railbox { position: sticky; top: 76px; }
 .railbox .h2 { margin-top: 0; }
 .rail.graded { max-width: 520px; }
-.rail.graded .cell { cursor: default; }
+.rail.graded .cell { color: var(--red); }
+.rail.graded .cell:hover { background: var(--tint); }
 #rail-btn { display: none; }
 
 /* 即时批改（练习模式） */
@@ -326,7 +335,7 @@ dialog::backdrop { background: rgba(23, 23, 21, .45); }
 .dom tr.weak td { background: var(--tint); }
 .dom .pen { font-size: 22px; white-space: nowrap; }
 .review { margin-top: 8px; border-top: 1.5px solid var(--ink); }
-.rev { padding: 18px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; }
+.rev { padding: 18px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; scroll-margin-top: 80px; }
 .rev > .mark { margin-top: 4px; }
 .rev-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 14px; }
 .rev .stem { font-size: 16px; margin-top: 6px; }
@@ -339,7 +348,7 @@ dialog::backdrop { background: rgba(23, 23, 21, .45); }
 .status { font-size: 13px; color: var(--ink-2); }
 
 .foot { max-width: 1120px; width: 100%; margin: 0 auto 40px; padding: 0 16px; font-size: 13px; line-height: 1.7; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px 24px; }
-.enter { animation: rise .18s ease-out; }
+.enter { animation: rise .12s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 960px) {
@@ -367,9 +376,8 @@ dialog::backdrop { background: rgba(23, 23, 21, .45); }
   .fields { gap: 8px 18px; }
   .fields > span { min-width: 0; padding-right: 14px; }
   .fields .codes { display: none; }
-  .bar .seg { flex: 1 1 100%; flex-wrap: nowrap; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .bar .seg label { white-space: nowrap; }
-  .bar .seg::-webkit-scrollbar { display: none; }
+  .bar .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1 1 100%; min-width: 0; }
+  .bar .seg label { justify-content: flex-start; }
   .bar .sum { margin-left: 0; }
   .scoreboard { grid-template-columns: 1fr; justify-items: start; }
   dl.stats { grid-template-columns: 1fr 1fr; }

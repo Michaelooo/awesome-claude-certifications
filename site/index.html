@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#d9dad7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Cpath d='M1 .5h30M1 31.5h30M.5 1v30M31.5 1v30' stroke='%23171715' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23171715' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%232b2b28'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/hei.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/pen-core.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* build:css start */
 /* 答题卡与红笔：印刷表单、2B 铅笔填涂、红笔批改。
@@ -22,6 +23,7 @@
   --ink-2: #4b4b46;
   --graphite: #6b6b64;
   --rule: #cdcfcc;
+  --rule-2: #8f918c;
   --pencil: #2b2b28;
   --red: #c9281a;
   --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -72,7 +74,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em
 .where { display: block; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .where code { font: 600 13px/1 var(--mono); margin-right: 8px; }
 .timer { font: 600 16px/1 var(--mono); min-width: 5.4ch; text-align: center; }
-.timer.low { color: var(--red); }
+.timer.low { background: var(--ink); color: var(--paper); padding: 3px 6px; } /* 最后五分钟：反白，不占用红笔 */
 
 /* 答题卡：纸面、印刷外框、四角定位点 */
 .sheet {
@@ -125,7 +127,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em
 .opt.on, .opt:has(input:checked) { border-color: var(--ink); background: var(--tint); }
 .opt .l { font: 600 14px/1.65 var(--mono); color: var(--ink-2); padding-top: 1px; }
 .opt.locked { cursor: default; }
-.opt-static { grid-template-columns: 20px minmax(0, 1fr) auto; cursor: default; border-color: var(--rule); }
+.opt-static { grid-template-columns: 20px minmax(0, 1fr) auto; cursor: default; border-color: var(--rule-2); }
 .opt-static:hover { background: transparent; }
 .opt-static.key { border-color: var(--ink); background: var(--tint); font-weight: 600; }
 .opt-static .l { padding-top: 0; }
@@ -152,7 +154,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em
 .btn:hover { background: var(--tint); text-decoration: none; }
 .btn.pri { background: var(--ink); color: var(--paper); font: 900 15px/1 var(--hei); letter-spacing: .06em; padding: 0 22px; }
 .btn.pri:hover { background: #000; }
-.btn.ghost { border-color: var(--rule); color: var(--ink-2); }
+.btn.ghost { border-color: var(--rule-2); color: var(--ink-2); }
 .btn.sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
 .btn.wide { width: 100%; }
 .btn[disabled] { background: var(--tint); border-color: var(--rule); color: var(--graphite); cursor: not-allowed; }
@@ -185,6 +187,8 @@ dl.stats dd { font-size: 20px; }
 /* 设置项、提示条、选择清单、折叠表 */
 .set { margin-top: 16px; }
 .set .lab { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 8px; }
+.set.off .seg label { border-color: var(--rule-2); color: var(--ink-2); cursor: not-allowed; }
+.set.off .seg label .l { color: var(--graphite); }
 .seg label .l { margin-left: 2px; }
 .banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 18px 0 4px; padding: 12px 14px; border: 1.5px solid var(--ink); background: var(--tint); }
 .banner p { flex: 1 1 260px; font-size: 14px; }
@@ -194,7 +198,7 @@ dl.stats dd { font-size: 20px; }
 details { margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 12px; }
 summary { font-size: 14px; font-weight: 600; cursor: pointer; }
 details[open] summary { margin-bottom: 10px; }
-.note { font-size: 13px; line-height: 1.7; color: var(--ink-2); margin-top: 10px; }
+.note { font-size: 13px; line-height: 1.7; color: var(--ink-2); margin-top: 10px; max-width: 44em; }
 .note:has(.btn) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .pen-note { font-size: 26px; line-height: 1; margin: 0 4px; }
 .pen-word { font-size: 1.35em; margin-right: 4px; }
@@ -213,12 +217,14 @@ details[open] summary { margin-bottom: 10px; }
 /* 红笔 */
 .pen { font-family: var(--pen); font-weight: 400; color: var(--red); line-height: 1.25; }
 .pen-xl { font-size: clamp(28px, 5vw, 40px); }
-.pen-score { font-size: clamp(84px, 17vw, 156px); line-height: .95; display: inline-block; transform: rotate(-3deg); transform-origin: 55% 60%; }
+.pen-score { font-size: clamp(72px, 12vw, 96px); line-height: .95; display: inline-block; transform: rotate(-3deg); transform-origin: 55% 60%; }
+.fields .pen { font-size: 22px; line-height: 1; margin: 0 1px; }
 .mark { width: 22px; height: 22px; flex: none; color: var(--red); }
 .mark path { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .mark.lg { width: 34px; height: 34px; }
+/* 印章待在字段行的末尾（文档流里），不会压到别的字 */
 .stamp {
-  position: absolute; right: clamp(16px, 4vw, 40px); top: 12px; pointer-events: none;
+  display: inline-block; flex: none; align-self: center; margin: 0 8px 0 auto; pointer-events: none;
   font: 900 14px/1 var(--hei); letter-spacing: .3em; color: var(--red); border: 2.5px solid var(--red);
   padding: 8px 8px 8px 12px; transform: rotate(-7deg);
 }
@@ -227,7 +233,7 @@ details[open] summary { margin-bottom: 10px; }
 .rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .cell {
   position: relative; aspect-ratio: 1; display: grid; place-items: center; min-width: 0; padding: 0;
-  border: 1.5px solid var(--rule); background: var(--paper); color: var(--ink-2); font: 500 14px/1 var(--mono);
+  border: 1.5px solid var(--rule-2); background: var(--paper); color: var(--ink-2); font: 500 14px/1 var(--mono);
 }
 .cell:hover { border-color: var(--ink); color: var(--ink); }
 .cell.done { border-color: var(--ink); color: var(--ink); }
@@ -238,7 +244,7 @@ details[open] summary { margin-bottom: 10px; }
 .cell.ok, .cell.bad { border-color: var(--red); }
 .cell.ok::after, .cell.bad::after { display: none; }
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 12px; font-size: 12.5px; color: var(--ink-2); }
-.legend i { display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--rule); vertical-align: -1px; margin-right: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--rule-2); vertical-align: -1px; margin-right: 6px; }
 .legend .d { border-color: var(--ink); background: radial-gradient(circle at 70% 70%, var(--pencil) 0 3px, transparent 3.5px); }
 .legend .f { border-color: var(--ink); background: linear-gradient(135deg, var(--ink) 0 50%, transparent 50%); }
 .legend .c { outline: 1.5px solid var(--ink); outline-offset: 2px; }
@@ -248,6 +254,9 @@ details[open] summary { margin-bottom: 10px; }
 .bar .sum { margin-left: auto; font-size: 13px; color: var(--ink-2); }
 .bar .sum b { color: var(--ink); font-weight: 600; }
 .catalog .c-name .name { display: block; }
+.catalog .name code { display: block; margin-left: 0; }
+.foot-line { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 12px; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.foot-line b { color: var(--ink); font-weight: 600; }
 .catalog .c-who { color: var(--ink-2); }
 .catalog td.num { text-align: right; }
 .catalog .c-last .muted { display: block; font-size: 12px; }
@@ -261,7 +270,7 @@ details[open] summary { margin-bottom: 10px; }
 dl.rules { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin-top: 4px; font-size: 15px; }
 dl.rules > * { padding: 10px 0; border-bottom: 1px solid var(--rule); }
 dl.rules dt { font-weight: 600; padding-right: 28px; }
-dl.rules dd { color: var(--ink-2); line-height: 1.7; }
+dl.rules dd { color: var(--ink-2); line-height: 1.7; max-width: 44em; }
 dl.rules b { color: var(--ink); }
 @media (max-width: 1000px) {
   .catalog thead { display: none; }
@@ -302,7 +311,7 @@ dialog::backdrop { background: rgba(23, 23, 21, .45); }
 .q-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
 .q-no { font: 600 15px/1 var(--mono); }
 .q-no small { color: var(--graphite); font-weight: 500; }
-.tag { font-size: 12px; line-height: 1.5; border: 1px solid var(--rule); padding: 3px 8px; color: var(--ink-2); }
+.tag { font-size: 12px; line-height: 1.5; border: 1px solid var(--rule-2); padding: 3px 8px; color: var(--ink-2); }
 .q-head .flag { margin-left: auto; }
 .stem { font-size: 18px; line-height: 1.75; margin-top: 16px; text-wrap: pretty; }
 .actions { display: flex; gap: 10px; align-items: center; margin-top: 24px; }
@@ -310,7 +319,8 @@ dialog::backdrop { background: rgba(23, 23, 21, .45); }
 .railbox { position: sticky; top: 76px; }
 .railbox .h2 { margin-top: 0; }
 .rail.graded { max-width: 520px; }
-.rail.graded .cell { cursor: default; }
+.rail.graded .cell { color: var(--red); }
+.rail.graded .cell:hover { background: var(--tint); }
 #rail-btn { display: none; }
 
 /* 即时批改（练习模式） */
@@ -338,7 +348,7 @@ dialog::backdrop { background: rgba(23, 23, 21, .45); }
 .dom tr.weak td { background: var(--tint); }
 .dom .pen { font-size: 22px; white-space: nowrap; }
 .review { margin-top: 8px; border-top: 1.5px solid var(--ink); }
-.rev { padding: 18px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; }
+.rev { padding: 18px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; scroll-margin-top: 80px; }
 .rev > .mark { margin-top: 4px; }
 .rev-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 14px; }
 .rev .stem { font-size: 16px; margin-top: 6px; }
@@ -351,7 +361,7 @@ dialog::backdrop { background: rgba(23, 23, 21, .45); }
 .status { font-size: 13px; color: var(--ink-2); }
 
 .foot { max-width: 1120px; width: 100%; margin: 0 auto 40px; padding: 0 16px; font-size: 13px; line-height: 1.7; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px 24px; }
-.enter { animation: rise .18s ease-out; }
+.enter { animation: rise .12s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 960px) {
@@ -379,9 +389,8 @@ dialog::backdrop { background: rgba(23, 23, 21, .45); }
   .fields { gap: 8px 18px; }
   .fields > span { min-width: 0; padding-right: 14px; }
   .fields .codes { display: none; }
-  .bar .seg { flex: 1 1 100%; flex-wrap: nowrap; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .bar .seg label { white-space: nowrap; }
-  .bar .seg::-webkit-scrollbar { display: none; }
+  .bar .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1 1 100%; min-width: 0; }
+  .bar .seg label { justify-content: flex-start; }
   .bar .sum { margin-left: 0; }
   .scoreboard { grid-template-columns: 1fr; justify-items: start; }
   dl.stats { grid-template-columns: 1fr 1fr; }
@@ -425,7 +434,7 @@ dialog::backdrop { background: rgba(23, 23, 21, .45); }
     <div class="fields">
       <span><b>科目</b><span id="subject">全部六项</span></span>
       <span><b>模拟题</b>151 道</span>
-      <span><b>及格线</b>720 / 1000</span>
+      <span><b>及格线</b><span class="pen">720</span> / 1000</span>
       <span class="codes">CCAO-F · CCDV-F · CCAR-F · CCDV-P · CCAR-P · Partner</span>
     </div>
     <h1 class="h1 hei">六项 Claude 认证，151 道原创模拟题。</h1>
@@ -446,15 +455,16 @@ dialog::backdrop { background: rgba(23, 23, 21, .45); }
       </thead>
       <tbody>
 <!-- build:catalog start -->
-<tr data-id="ccao-f" data-cat="base" data-count="30"><td class="num c-no">01</td><td class="c-name"><span class="name">Associate · 基础级<code>CCAO-F</code></span><span class="lvl">基础级</span></td><td class="c-who">业务人员：把 Claude 用好、用安全，不写代码。</td><td class="num" data-th="模拟题">30</td><td class="num" data-th="参考限时">51 分钟</td><td class="num" data-th="考试费">$99</td><td class="num" data-th="正式题量">70 题 · 单选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccao-f&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccao-f&amp;m=practice">练习</a></td></tr>
-<tr data-id="ccdv-f" data-cat="base" data-count="30"><td class="num c-no">02</td><td class="c-name"><span class="name">Developer · 基础级<code>CCDV-F</code></span><span class="lvl">基础级</span></td><td class="c-who">工程师：用 Claude API、Agent SDK、Claude Code、MCP 做开发。</td><td class="num" data-th="模拟题">30</td><td class="num" data-th="参考限时">51 分钟</td><td class="num" data-th="考试费">$125</td><td class="num" data-th="正式题量">70 题 · 单选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccdv-f&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccdv-f&amp;m=practice">练习</a></td></tr>
-<tr data-id="ccdv-p" data-cat="pro" data-count="28"><td class="num c-no">03</td><td class="c-name"><span class="name">Developer · 专业级<code>CCDV-P</code></span><span class="lvl">专业级</span></td><td class="c-who">资深工程师、SRE：在生产环境运行 Claude。</td><td class="num" data-th="模拟题">28</td><td class="num" data-th="参考限时">48 分钟</td><td class="num" data-th="考试费">$175</td><td class="num" data-th="正式题量">70 题 · 含多选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccdv-p&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccdv-p&amp;m=practice">练习</a></td></tr>
-<tr data-id="ccar-f" data-cat="base" data-count="32"><td class="num c-no">04</td><td class="c-name"><span class="name">Architect · 基础级<code>CCAR-F</code></span><span class="lvl">基础级</span></td><td class="c-who">解决方案架构师：设计生产级 Claude 应用。</td><td class="num" data-th="模拟题">32</td><td class="num" data-th="参考限时">64 分钟</td><td class="num" data-th="考试费">$125</td><td class="num" data-th="正式题量">60 题 · 含多选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccar-f&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccar-f&amp;m=practice">练习</a></td></tr>
-<tr data-id="ccar-p" data-cat="pro" data-count="28"><td class="num c-no">05</td><td class="c-name"><span class="name">Architect · 专业级<code>CCAR-P</code></span><span class="lvl">专业级</span></td><td class="c-who">资深架构师：企业级规模的设计与治理。</td><td class="num" data-th="模拟题">28</td><td class="num" data-th="参考限时">48 分钟</td><td class="num" data-th="考试费">$175</td><td class="num" data-th="正式题量">70 题 · 单选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccar-p&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccar-p&amp;m=practice">练习</a></td></tr>
-<tr data-id="partner-cc" data-cat="badge" data-count="3"><td class="num c-no">06</td><td class="c-name"><span class="name">Partner Badge · Claude Code<code>Partner</code></span><span class="lvl">徽章</span></td><td class="c-who">顾问：给客户交付 Claude Code 落地项目。</td><td class="num" data-th="模拟题">3</td><td class="num" data-th="参考限时">不限时</td><td class="num" data-th="考试费">免费</td><td class="num" data-th="正式题量">34 题 · 含多选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=partner-cc&amp;m=practice">练习</a></td></tr>
+<tr data-id="ccao-f" data-cat="base" data-count="30"><td class="num c-no">01</td><td class="c-name"><span class="name">Associate · 基础级<code>CCAO-F</code></span></td><td class="c-who">业务人员：把 Claude 用好、用安全，不写代码。</td><td class="num" data-th="模拟题">30</td><td class="num" data-th="参考限时">51 分钟</td><td class="num" data-th="考试费">$99</td><td class="num" data-th="正式题量">70 题 · 单选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccao-f&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccao-f&amp;m=practice">练习</a></td></tr>
+<tr data-id="ccdv-f" data-cat="base" data-count="30"><td class="num c-no">02</td><td class="c-name"><span class="name">Developer · 基础级<code>CCDV-F</code></span></td><td class="c-who">工程师：用 Claude API、Agent SDK、Claude Code、MCP 做开发。</td><td class="num" data-th="模拟题">30</td><td class="num" data-th="参考限时">51 分钟</td><td class="num" data-th="考试费">$125</td><td class="num" data-th="正式题量">70 题 · 单选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccdv-f&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccdv-f&amp;m=practice">练习</a></td></tr>
+<tr data-id="ccdv-p" data-cat="pro" data-count="28"><td class="num c-no">03</td><td class="c-name"><span class="name">Developer · 专业级<code>CCDV-P</code></span></td><td class="c-who">资深工程师、SRE：在生产环境运行 Claude。</td><td class="num" data-th="模拟题">28</td><td class="num" data-th="参考限时">48 分钟</td><td class="num" data-th="考试费">$175</td><td class="num" data-th="正式题量">70 题 · 含多选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccdv-p&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccdv-p&amp;m=practice">练习</a></td></tr>
+<tr data-id="ccar-f" data-cat="base" data-count="32"><td class="num c-no">04</td><td class="c-name"><span class="name">Architect · 基础级<code>CCAR-F</code></span></td><td class="c-who">解决方案架构师：设计生产级 Claude 应用。</td><td class="num" data-th="模拟题">32</td><td class="num" data-th="参考限时">64 分钟</td><td class="num" data-th="考试费">$125</td><td class="num" data-th="正式题量">60 题 · 含多选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccar-f&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccar-f&amp;m=practice">练习</a></td></tr>
+<tr data-id="ccar-p" data-cat="pro" data-count="28"><td class="num c-no">05</td><td class="c-name"><span class="name">Architect · 专业级<code>CCAR-P</code></span></td><td class="c-who">资深架构师：企业级规模的设计与治理。</td><td class="num" data-th="模拟题">28</td><td class="num" data-th="参考限时">48 分钟</td><td class="num" data-th="考试费">$175</td><td class="num" data-th="正式题量">70 题 · 单选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccar-p&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccar-p&amp;m=practice">练习</a></td></tr>
+<tr data-id="partner-cc" data-cat="badge" data-count="3"><td class="num c-no">06</td><td class="c-name"><span class="name">Partner Badge · Claude Code<code>Partner</code></span></td><td class="c-who">顾问：给客户交付 Claude Code 落地项目。</td><td class="num" data-th="模拟题">3</td><td class="num" data-th="参考限时">不限时</td><td class="num" data-th="考试费">免费</td><td class="num" data-th="正式题量">34 题 · 含多选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=partner-cc&amp;m=practice">练习</a></td></tr>
 <!-- build:catalog end -->
       </tbody>
     </table>
+    <p class="foot-line"><span>模拟题 <b>不是真题</b>，全部按公开考试大纲原创</span><span>及格线 <b>720</b> / 1000，量表分为估算</span><span>正式考试仅限 Claude Partner Network 成员组织</span></p>
     <p class="note">「上次成绩」只存在这台浏览器里，换设备或清缓存就没了。参考限时按正式考试每题约 1.7 分钟折算，正式考试时长都是 120 分钟。</p>
 
     <h2 class="h2 hei" id="scoring">怎么算分</h2>
@@ -523,7 +533,9 @@ dialog::backdrop { background: rgba(23, 23, 21, .45); }
 
   if (done) {
     document.getElementById("sum").innerHTML = "已做过 <b>" + done + "</b> 门 · 共 <b>" + total + "</b> 题";
-    document.getElementById("sheet").insertAdjacentHTML("afterbegin", '<div class="stamp" aria-hidden="true">已批改</div>');
+    var fields = document.querySelector(".fields");
+    fields.querySelector(".codes").hidden = true; // 让位给印章
+    fields.insertAdjacentHTML("beforeend", '<div class="stamp" aria-hidden="true">已批改</div>');
   }
 
   document.getElementById("filters").addEventListener("change", function (e) {

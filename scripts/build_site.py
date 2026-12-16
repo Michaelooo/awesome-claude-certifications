@@ -39,7 +39,7 @@ def level_of(exam):
 def catalog(m):
     rows = []
     for i, x in enumerate(m["exams"], 1):
-        level, cat = level_of(x)
+        _, cat = level_of(x)
         limit = f"{round(x['count'] * x['pace'])} 分钟" if x["pace"] else "不限时"
         act = f'<a class="btn sm" href="./exam.html?e={x["id"]}&amp;m=practice">练习</a>'
         if x["kind"] == "exam":
@@ -49,7 +49,7 @@ def catalog(m):
         rows.append(
             f'<tr data-id="{x["id"]}" data-cat="{cat}" data-count="{x["count"]}">'
             f'<td class="num c-no">{i:02d}</td>'
-            f'<td class="c-name"><span class="name">{x["name"]}<code>{x["code"]}</code></span><span class="lvl">{level}</span></td>'
+            f'<td class="c-name"><span class="name">{x["name"]}<code>{x["code"]}</code></span></td>'
             f'<td class="c-who">{x["who"]}</td>'
             f'<td class="num" data-th="模拟题">{x["count"]}</td>'
             f'<td class="num" data-th="参考限时">{limit}</td>'

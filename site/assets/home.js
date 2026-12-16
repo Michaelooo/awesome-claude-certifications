@@ -29,7 +29,9 @@
 
   if (done) {
     document.getElementById("sum").innerHTML = "已做过 <b>" + done + "</b> 门 · 共 <b>" + total + "</b> 题";
-    document.getElementById("sheet").insertAdjacentHTML("afterbegin", '<div class="stamp" aria-hidden="true">已批改</div>');
+    var fields = document.querySelector(".fields");
+    fields.querySelector(".codes").hidden = true; // 让位给印章
+    fields.insertAdjacentHTML("beforeend", '<div class="stamp" aria-hidden="true">已批改</div>');
   }
 
   document.getElementById("filters").addEventListener("change", function (e) {
