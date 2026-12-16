@@ -19,7 +19,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - run: python scripts/check.py
+      # site/ 里的页面、题库模块和字体子集是生成物，必须和 zh/*.md、site/data、site/assets 同步
+      - run: |
+          python scripts/build_questions.py --check
+          python scripts/build_site.py --check
 
   links:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

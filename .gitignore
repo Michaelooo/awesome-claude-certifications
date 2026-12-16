@@ -1,2 +1,7 @@
 __pycache__/
 .DS_Store
+
+# impeccable 的运行时文件：决策草图、本地决策页状态、决策 payload
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/decision-*.json

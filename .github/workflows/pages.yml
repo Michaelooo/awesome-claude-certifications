@@ -1,0 +1,40 @@
+name: pages
+
+# 把 site/ 发布到 GitHub Pages。site/ 里的页面和题库模块都是提交进仓库的生成物，
+# 这里只校验它们与源文件同步（zh/*.md、site/data、site/assets），不同步就让部署失败。
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "zh/**", "scripts/build_*.py", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check generated files are in sync
+        run: |
+          python scripts/build_questions.py --check
+          python scripts/build_site.py --check
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

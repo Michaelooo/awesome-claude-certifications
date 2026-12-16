@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude 认证模拟答题卡 · 六项认证 151 道原创模拟题</title>
+<meta name="description" content="Claude 认证的中文模拟考试：选一门，像正式考试一样计时做完，按官方 720 分及格线估算是否通过，逐题批改，错题附可复制给 agent 的讲解提示词。">
+<meta name="theme-color" content="#d9dad7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Cpath d='M1 .5h30M1 31.5h30M.5 1v30M31.5 1v30' stroke='%23171715' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23171715' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%232b2b28'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/hei.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* build:css start */
+/* 答题卡与红笔：印刷表单、2B 铅笔填涂、红笔批改。
+   红色只给批改的笔迹，不做按钮和链接色；数字一律等宽数位。
+   颜色只有四个来源：白纸、黑墨、石墨灰（桌面、填涂、次要文字）、红笔。 */
+
+:root {
+  --desk: #d9dad7;
+  --paper: #ffffff;
+  --tint: #f1f2f0;
+  --ink: #171715;
+  --ink-2: #4b4b46;
+  --graphite: #6b6b64;
+  --rule: #cdcfcc;
+  --pencil: #2b2b28;
+  --red: #c9281a;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --hei: "Hei", var(--sans);
+  --pen: "Pen", "Songti SC", "STSong", "SimSun", serif;
+  --song: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  background: var(--desk);
+  color: var(--ink);
+  font: 16px/1.7 var(--sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-color: var(--graphite) var(--desk);
+  caret-color: var(--ink);
+}
+body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; }
+main { flex: 1; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+svg { display: block; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+::selection { background: var(--ink); color: var(--paper); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 8px; top: -56px; z-index: 100; background: var(--ink); color: var(--paper); padding: 12px 14px; font-weight: 600; transition: top .12s; }
+.skip:focus { top: 8px; }
+
+/* 顶栏 */
+.top { display: flex; align-items: center; gap: 10px 20px; min-height: 56px; padding: 8px 20px; background: var(--paper); border-bottom: 1.5px solid var(--ink); }
+.top.sticky { position: sticky; top: 0; z-index: 20; }
+.brand { font: 900 20px/1.15 var(--hei); letter-spacing: .02em; text-decoration: none; white-space: nowrap; }
+.brand:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+.top .grow { flex: 1; }
+.top nav { display: flex; gap: 4px 18px; font-size: 14px; }
+.top nav a { text-decoration: none; color: var(--ink-2); }
+.top nav a:hover { color: var(--ink); text-decoration: underline; }
+.badge { font-size: 12px; line-height: 1.2; border: 1px solid var(--ink); padding: 5px 8px; white-space: nowrap; color: var(--ink-2); }
+.where { display: block; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.where code { font: 600 13px/1 var(--mono); margin-right: 8px; }
+.timer { font: 600 16px/1 var(--mono); min-width: 5.4ch; text-align: center; }
+.timer.low { color: var(--red); }
+
+/* 答题卡：纸面、印刷外框、四角定位点 */
+.sheet {
+  position: relative;
+  max-width: 1120px;
+  margin: 20px auto 40px;
+  padding: 28px clamp(16px, 4vw, 40px) 32px;
+  border: 1.5px solid var(--ink);
+  background:
+    linear-gradient(var(--ink), var(--ink)) left top / 9px 9px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right top / 9px 9px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) left bottom / 9px 9px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right bottom / 9px 9px no-repeat,
+    var(--paper);
+}
+.sheet.narrow { max-width: 760px; }
+.sheet.wide { max-width: 1240px; }
+@media (max-width: 640px) { .sheet { margin: 12px 8px 24px; padding: 22px 16px 24px; } }
+
+/* 印刷字段行 */
+.fields { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: flex-end; padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); font-size: 13px; }
+.fields > span { display: flex; gap: 8px; align-items: baseline; min-width: 112px; padding: 0 40px 3px 0; border-bottom: 1px solid var(--ink); }
+.fields b { font-weight: 400; color: var(--ink-2); }
+.fields .codes { margin-left: auto; min-width: 0; padding: 0 0 3px; border: 0; font: 500 12px/1.9 var(--mono); color: var(--graphite); }
+
+/* 标题与正文 */
+.h1 { font: 900 clamp(24px, 3.4vw, 32px) / 1.3 var(--hei); letter-spacing: .005em; margin: 20px 0 8px; text-wrap: balance; }
+.h2 { font: 900 18px/1.4 var(--hei); margin: 28px 0 10px; }
+.h3 { font-size: 15px; font-weight: 600; margin: 16px 0 8px; }
+.lede { font-size: 16px; line-height: 1.75; color: var(--ink-2); max-width: 40em; }
+.muted { color: var(--ink-2); }
+.mono { font-family: var(--mono); font-size: .92em; }
+.num { font-family: var(--mono); white-space: nowrap; }
+.lvl { display: inline-block; font-size: 11.5px; line-height: 1.5; border: 1px solid currentColor; padding: 1px 7px; color: var(--ink-2); white-space: nowrap; }
+
+/* 2B 铅笔填涂 */
+.b { flex: none; width: 18px; height: 18px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--pencil); }
+.b::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; transform: scale(0); transition: transform .12s ease-out; }
+.on > .b::after, .opt input:checked ~ .b::after, .seg input:checked ~ .b::after { transform: scale(1); }
+
+/* 选项行：原生单选控件 */
+.opts { display: grid; gap: 8px; margin-top: 18px; }
+.opt {
+  position: relative; display: grid; grid-template-columns: 18px 20px minmax(0, 1fr) auto; gap: 12px; align-items: start;
+  padding: 12px; border: 1.5px solid transparent; cursor: pointer; line-height: 1.65;
+}
+.opt:hover { background: var(--tint); }
+.opt input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; clip-path: inset(50%); }
+.opt:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.opt.on, .opt:has(input:checked) { border-color: var(--ink); background: var(--tint); }
+.opt .l { font: 600 14px/1.65 var(--mono); color: var(--ink-2); padding-top: 1px; }
+.opt.locked { cursor: default; }
+.opt-static { grid-template-columns: 20px minmax(0, 1fr) auto; cursor: default; border-color: var(--rule); }
+.opt-static:hover { background: transparent; }
+.opt-static.key { border-color: var(--ink); background: var(--tint); font-weight: 600; }
+.opt-static .l { padding-top: 0; }
+.why { display: inline-grid; justify-items: end; gap: 2px; font-size: 12px; line-height: 1.3; color: var(--ink-2); white-space: nowrap; padding-top: 2px; }
+.why .mark { width: 20px; height: 20px; }
+
+/* 分段单选：筛选、设置 */
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg label { position: relative; display: inline-flex; flex: none; max-width: 100%; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1.5px solid var(--ink); font-size: 14px; cursor: pointer; background: var(--paper); }
+.seg label:hover { background: var(--tint); }
+.seg input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; clip-path: inset(50%); }
+.seg label:has(input:checked) { background: var(--ink); color: var(--paper); }
+.seg label:has(input:checked) .b { border-color: var(--paper); background: transparent; }
+.seg label:has(input:checked) .l { color: var(--paper); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.seg .l { font: 500 12px/1 var(--mono); color: var(--graphite); }
+
+/* 按钮 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font: 600 14px/1 var(--sans);
+  text-decoration: none; white-space: nowrap;
+}
+.btn:hover { background: var(--tint); text-decoration: none; }
+.btn.pri { background: var(--ink); color: var(--paper); font: 900 15px/1 var(--hei); letter-spacing: .06em; padding: 0 22px; }
+.btn.pri:hover { background: #000; }
+.btn.ghost { border-color: var(--rule); color: var(--ink-2); }
+.btn.sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.btn.wide { width: 100%; }
+.btn[disabled] { background: var(--tint); border-color: var(--rule); color: var(--graphite); cursor: not-allowed; }
+.btn svg { width: 16px; height: 16px; }
+/* 按钮里的线性图标 */
+.btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn.on { background: var(--tint); border-color: var(--ink); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* 信息格：事实、成绩 */
+dl.facts, dl.stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1.5px solid var(--ink); margin-top: 18px; }
+dl.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 24px; }
+dl.facts > div, dl.stats > div { padding: 10px 12px; border-right: 1px solid var(--rule); }
+dl.facts > div:last-child, dl.stats > div:last-child { border-right: 0; }
+dl.facts dt, dl.stats dt { font-size: 12px; line-height: 1.5; color: var(--graphite); }
+dl.facts dd, dl.stats dd { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.45; }
+dl.stats dd { font-size: 20px; }
+
+/* 设置页：宽屏事实格在「怎么考」上方，窄屏挪到开始按钮之后，让主按钮进首屏 */
+.sheet.setup { display: flex; flex-direction: column; }
+.sheet.setup > .facts { order: 1; }
+.sheet.setup > .how { order: 2; }
+.sheet.setup > .after { order: 3; }
+@media (max-width: 640px) {
+  .sheet.setup > .how { order: 1; }
+  .sheet.setup > .facts { order: 2; margin-top: 22px; }
+  .sheet.setup > .after { order: 3; }
+}
+
+/* 设置项、提示条、选择清单、折叠表 */
+.set { margin-top: 16px; }
+.set .lab { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 8px; }
+.seg label .l { margin-left: 2px; }
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 18px 0 4px; padding: 12px 14px; border: 1.5px solid var(--ink); background: var(--tint); }
+.banner p { flex: 1 1 260px; font-size: 14px; }
+.picker { display: grid; gap: 8px; margin-top: 16px; }
+.picker a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--ink); text-decoration: none; }
+.picker a:hover { background: var(--tint); }
+details { margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 12px; }
+summary { font-size: 14px; font-weight: 600; cursor: pointer; }
+details[open] summary { margin-bottom: 10px; }
+.note { font-size: 13px; line-height: 1.7; color: var(--ink-2); margin-top: 10px; }
+.note:has(.btn) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pen-note { font-size: 26px; line-height: 1; margin: 0 4px; }
+.pen-word { font-size: 1.35em; margin-right: 4px; }
+#q:focus, #app:focus { outline: none; }
+.top .grow { min-width: 0; }
+
+/* 印刷表格 */
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th { padding: 10px; text-align: left; vertical-align: bottom; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--graphite); border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+.tbl td { padding: 12px 10px; vertical-align: top; border-bottom: 1px solid var(--rule); }
+.tbl .num { font-size: 13px; }
+.tbl tr.on td { background: var(--tint); }
+.name { font: 900 16px/1.35 var(--hei); }
+.name code { font: 500 12px/1.6 var(--mono); color: var(--graphite); margin-left: 8px; }
+
+/* 红笔 */
+.pen { font-family: var(--pen); font-weight: 400; color: var(--red); line-height: 1.25; }
+.pen-xl { font-size: clamp(28px, 5vw, 40px); }
+.pen-score { font-size: clamp(84px, 17vw, 156px); line-height: .95; display: inline-block; transform: rotate(-3deg); transform-origin: 55% 60%; }
+.mark { width: 22px; height: 22px; flex: none; color: var(--red); }
+.mark path { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.mark.lg { width: 34px; height: 34px; }
+.stamp {
+  position: absolute; right: clamp(16px, 4vw, 40px); top: 12px; pointer-events: none;
+  font: 900 14px/1 var(--hei); letter-spacing: .3em; color: var(--red); border: 2.5px solid var(--red);
+  padding: 8px 8px 8px 12px; transform: rotate(-7deg);
+}
+
+/* 答题卡格 */
+.rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.cell {
+  position: relative; aspect-ratio: 1; display: grid; place-items: center; min-width: 0; padding: 0;
+  border: 1.5px solid var(--rule); background: var(--paper); color: var(--ink-2); font: 500 14px/1 var(--mono);
+}
+.cell:hover { border-color: var(--ink); color: var(--ink); }
+.cell.done { border-color: var(--ink); color: var(--ink); }
+.cell.done::after { content: ""; position: absolute; right: 3px; bottom: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--pencil); }
+.cell.flag::before { content: ""; position: absolute; left: 0; top: 0; border-left: 7px solid var(--ink); border-bottom: 7px solid transparent; }
+.cell.cur { outline: 2px solid var(--ink); outline-offset: 2px; z-index: 1; }
+.cell .mark { position: absolute; inset: 0; margin: auto; width: 72%; height: 72%; }
+.cell.ok, .cell.bad { border-color: var(--red); }
+.cell.ok::after, .cell.bad::after { display: none; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 12px; font-size: 12.5px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--rule); vertical-align: -1px; margin-right: 6px; }
+.legend .d { border-color: var(--ink); background: radial-gradient(circle at 70% 70%, var(--pencil) 0 3px, transparent 3.5px); }
+.legend .f { border-color: var(--ink); background: linear-gradient(135deg, var(--ink) 0 50%, transparent 50%); }
+.legend .c { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+
+/* 首页：筛选行与印刷总表 */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.bar .sum { margin-left: auto; font-size: 13px; color: var(--ink-2); }
+.bar .sum b { color: var(--ink); font-weight: 600; }
+.catalog .c-name .name { display: block; }
+.catalog .c-who { color: var(--ink-2); }
+.catalog td.num { text-align: right; }
+.catalog .c-last .muted { display: block; font-size: 12px; }
+.catalog .c-act { white-space: nowrap; text-align: right; }
+.catalog .c-act .btn + .btn { margin-left: 6px; }
+.need td:first-child { min-width: 0; }
+@media (max-width: 480px) {
+  .need th { white-space: normal; }
+  .need th, .need td { padding: 10px 6px; }
+}
+dl.rules { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin-top: 4px; font-size: 15px; }
+dl.rules > * { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+dl.rules dt { font-weight: 600; padding-right: 28px; }
+dl.rules dd { color: var(--ink-2); line-height: 1.7; }
+dl.rules b { color: var(--ink); }
+@media (max-width: 1000px) {
+  .catalog thead { display: none; }
+  .catalog tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; padding: 14px 0 16px; border-bottom: 1.5px solid var(--ink); }
+  .catalog tr:last-child { border-bottom: 0; }
+  .catalog td { display: block; padding: 0; border: 0; }
+  .catalog .c-no { display: none; }
+  .catalog .c-name, .catalog .c-who, .catalog .c-last, .catalog .c-act { grid-column: 1 / -1; }
+  .catalog .c-who { margin: 4px 0 8px; }
+  .catalog td[data-th]::before { content: attr(data-th) " "; font-size: 12px; color: var(--graphite); }
+  .catalog td.num { text-align: left; }
+  .catalog .c-last { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 6px; }
+  .catalog .c-act { display: flex; gap: 8px; margin-top: 10px; }
+  .catalog .c-act .btn { flex: 1; margin-left: 0; }
+}
+@media (max-width: 640px) {
+  dl.rules { grid-template-columns: 1fr; }
+  dl.rules dt { padding-bottom: 0; border-bottom: 0; }
+  dl.rules dd { padding-top: 2px; }
+}
+
+/* 注意事项（宋体） */
+.notice { font: 400 14px/1.85 var(--song); color: var(--ink-2); background: var(--tint); padding: 12px 16px; }
+.notice ol { list-style: cjk-ideographic; padding-left: 1.7em; }
+.notice li { padding-left: .2em; }
+.notice b { color: var(--ink); }
+
+/* 对话框 */
+dialog { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); padding: 0; width: 100%; max-width: min(92vw, 440px); }
+dialog::backdrop { background: rgba(23, 23, 21, .45); }
+.dialog-b { padding: 22px 22px 20px; }
+.dialog-b .btn-row { margin-top: 18px; }
+.dialog-b .btn-row .pri { margin-left: auto; }
+
+/* 答题页布局 */
+.exam { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; margin-top: 20px; align-items: start; }
+.q { max-width: 40em; }
+.q-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.q-no { font: 600 15px/1 var(--mono); }
+.q-no small { color: var(--graphite); font-weight: 500; }
+.tag { font-size: 12px; line-height: 1.5; border: 1px solid var(--rule); padding: 3px 8px; color: var(--ink-2); }
+.q-head .flag { margin-left: auto; }
+.stem { font-size: 18px; line-height: 1.75; margin-top: 16px; text-wrap: pretty; }
+.actions { display: flex; gap: 10px; align-items: center; margin-top: 24px; }
+.actions .pri { margin-left: auto; }
+.railbox { position: sticky; top: 76px; }
+.railbox .h2 { margin-top: 0; }
+.rail.graded { max-width: 520px; }
+.rail.graded .cell { cursor: default; }
+#rail-btn { display: none; }
+
+/* 即时批改（练习模式） */
+.fb { margin-top: 16px; padding: 14px 16px; border: 1.5px solid var(--red); display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; align-items: start; }
+.fb .mark { margin-top: 4px; }
+.fb .pen { font-size: clamp(22px, 4vw, 28px); }
+.fb p { font-size: 15px; line-height: 1.7; }
+.fb .tools { grid-column: 2; }
+
+/* 成绩单 */
+.scoreboard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 40px; align-items: center; margin-top: 12px; }
+.score { display: flex; align-items: baseline; gap: 6px; }
+.score .of { font-size: 18px; color: var(--ink-2); }
+.verdict { position: relative; display: inline-block; padding: 10px 22px 6px; justify-self: start; }
+.verdict .pen { font-size: clamp(56px, 9vw, 88px); line-height: 1.1; display: inline-block; transform: rotate(-4deg); }
+.verdict .ring { position: absolute; left: -6px; top: 0; width: calc(100% + 12px); height: 100%; color: var(--red); overflow: visible; }
+.verdict .ring path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw .7s .25s cubic-bezier(.2, .7, .2, 1) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.say { margin-top: 14px; }
+.say .pen { font-size: clamp(22px, 3.6vw, 30px); }
+.say p { font-size: 15px; line-height: 1.7; color: var(--ink-2); margin-top: 6px; }
+.dom th:first-child { width: 40%; min-width: 10em; }
+.dom .bar { position: relative; height: 10px; background: var(--tint); min-width: 72px; }
+.dom .bar i { position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--pencil); }
+.dom tr.weak td { background: var(--tint); }
+.dom .pen { font-size: 22px; white-space: nowrap; }
+.review { margin-top: 8px; border-top: 1.5px solid var(--ink); }
+.rev { padding: 18px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; }
+.rev > .mark { margin-top: 4px; }
+.rev-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 14px; }
+.rev .stem { font-size: 16px; margin-top: 6px; }
+.rev .opts { margin-top: 12px; gap: 6px; }
+.rev .say { margin-top: 12px; display: grid; gap: 6px; }
+.rev .say .pen { font-size: clamp(22px, 3.4vw, 26px); }
+.rev .say p { font-size: 15px; line-height: 1.7; }
+.rev .tools { margin-top: 12px; }
+.rev .more { margin-top: 10px; }
+.status { font-size: 13px; color: var(--ink-2); }
+
+.foot { max-width: 1120px; width: 100%; margin: 0 auto 40px; padding: 0 16px; font-size: 13px; line-height: 1.7; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.enter { animation: rise .18s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 960px) {
+  .exam { grid-template-columns: 1fr; gap: 0; }
+  .railbox { position: static; grid-row: 1; padding: 0 0 16px; margin-bottom: 16px; border-bottom: 1px solid var(--rule); }
+  .rail { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .actions.stick { position: sticky; bottom: 0; z-index: 15; margin: 16px -16px -24px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1.5px solid var(--ink); }
+  .top nav a { display: none; }
+  #rail-btn { display: inline-flex; }
+}
+@media (max-width: 800px) {
+  dl.facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  dl.facts > div:nth-child(3n) { border-right: 0; }
+  dl.facts > div:nth-child(-n+3) { border-bottom: 1px solid var(--rule); }
+}
+@media (max-width: 640px) {
+  .top { padding: 8px 12px; gap: 8px 12px; }
+  .brand { font-size: 17px; }
+  .where { font-size: 13px; }
+  .top .btn.sm { padding: 0 10px; }
+  .top .btn-row { flex-wrap: nowrap; gap: 8px; }
+  body[data-view="task"] .brand { display: none; }
+  .top:not(.sticky) { flex-wrap: wrap; }
+  .top:not(.sticky) .badge { margin-left: auto; }
+  .fields { gap: 8px 18px; }
+  .fields > span { min-width: 0; padding-right: 14px; }
+  .fields .codes { display: none; }
+  .bar .seg { flex: 1 1 100%; flex-wrap: nowrap; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .bar .seg label { white-space: nowrap; }
+  .bar .seg::-webkit-scrollbar { display: none; }
+  .bar .sum { margin-left: 0; }
+  .scoreboard { grid-template-columns: 1fr; justify-items: start; }
+  dl.stats { grid-template-columns: 1fr 1fr; }
+  dl.stats > div:nth-child(2) { border-right: 0; }
+  dl.stats > div:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+  .opt { grid-template-columns: 18px 20px minmax(0, 1fr); padding: 11px 10px; gap: 10px; }
+  .why { grid-column: 3; justify-items: start; padding-top: 0; }
+  .opt-static { grid-template-columns: 20px minmax(0, 1fr); }
+  .rev { grid-template-columns: 26px minmax(0, 1fr); gap: 4px 10px; }
+  .rev > .mark { width: 26px; height: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .verdict .ring path { stroke-dashoffset: 0; }
+}
+@media print {
+  html { background: #fff; }
+  .top, .actions, .tools, .btn, .skip, .stamp, .railbox .jump { display: none !important; }
+  .sheet { border: 0; margin: 0; max-width: none; padding: 0; background: #fff; }
+  .exam { grid-template-columns: minmax(0, 1fr); }
+  .rev { break-inside: avoid; }
+}
+
+/* Noto Sans SC（Black）与 马善政楷书，均为 SIL Open Font License 1.1。由 scripts/build_fonts.py 生成，请勿手改。 */
+@font-face{font-family:"Hei";src:url(assets/hei.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Pen";src:url(assets/pen-core.woff2) format("woff2");font-display:swap;unicode-range:U+20-7E,U+A0-FF,U+2000-206F,U+3000-303F,U+FF00-FFEF}
+@font-face{font-family:"Pen";src:url(assets/pen-han.woff2) format("woff2");font-display:swap;unicode-range:U+2E80-2FDF,U+3100-312F,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF}
+/* build:css end */
+</style>
+</head>
+<body>
+<a class="skip" href="#app">跳到正文</a>
+<header class="top">
+  <a class="brand hei" href="./">Claude 认证模拟答题卡</a>
+  <div class="grow"></div>
+  <nav aria-label="页面导航"><a href="#scoring">怎么算分</a><a href="#eligibility">谁能考正式考试</a></nav>
+  <span class="badge">非官方 · 原创模拟题</span>
+</header>
+<main id="app" tabindex="-1">
+  <div class="sheet wide" id="sheet">
+    <div class="fields">
+      <span><b>科目</b><span id="subject">全部六项</span></span>
+      <span><b>模拟题</b>151 道</span>
+      <span><b>及格线</b>720 / 1000</span>
+      <span class="codes">CCAO-F · CCDV-F · CCAR-F · CCDV-P · CCAR-P · Partner</span>
+    </div>
+    <h1 class="h1 hei">六项 Claude 认证，151 道原创模拟题。</h1>
+    <p class="lede">选一门，像正式考试一样做完。交卷后按官方 720 分及格线估算过没过，给出每个领域的正确率；做对的题有夸，做错的题附一份可以直接贴给你的 agent 的讲解提示词。</p>
+    <h2 class="h2 hei" id="catalog-title">选一门开始</h2>
+    <div class="bar">
+      <div class="seg" id="filters" role="radiogroup" aria-label="按类别筛选">
+        <label><input type="radio" name="f" value="all" checked><i class="b"></i>全部<span class="l" id="n-all">6</span></label>
+        <label><input type="radio" name="f" value="base"><i class="b"></i>基础级<span class="l" id="n-base">3</span></label>
+        <label><input type="radio" name="f" value="pro"><i class="b"></i>专业级<span class="l" id="n-pro">2</span></label>
+        <label><input type="radio" name="f" value="badge"><i class="b"></i>徽章<span class="l" id="n-badge">1</span></label>
+      </div>
+      <span class="sum" id="sum">共 <b>151</b> 题</span>
+    </div>
+    <table class="tbl catalog" id="catalog" data-total="151">
+      <thead>
+        <tr><th>序号</th><th>考试</th><th>适合谁</th><th>模拟题</th><th>参考限时</th><th>考试费</th><th>正式题量</th><th>上次成绩</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+<!-- build:catalog start -->
+<tr data-id="ccao-f" data-cat="base" data-count="30"><td class="num c-no">01</td><td class="c-name"><span class="name">Associate · 基础级<code>CCAO-F</code></span><span class="lvl">基础级</span></td><td class="c-who">业务人员：把 Claude 用好、用安全，不写代码。</td><td class="num" data-th="模拟题">30</td><td class="num" data-th="参考限时">51 分钟</td><td class="num" data-th="考试费">$99</td><td class="num" data-th="正式题量">70 题 · 单选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccao-f&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccao-f&amp;m=practice">练习</a></td></tr>
+<tr data-id="ccdv-f" data-cat="base" data-count="30"><td class="num c-no">02</td><td class="c-name"><span class="name">Developer · 基础级<code>CCDV-F</code></span><span class="lvl">基础级</span></td><td class="c-who">工程师：用 Claude API、Agent SDK、Claude Code、MCP 做开发。</td><td class="num" data-th="模拟题">30</td><td class="num" data-th="参考限时">51 分钟</td><td class="num" data-th="考试费">$125</td><td class="num" data-th="正式题量">70 题 · 单选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccdv-f&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccdv-f&amp;m=practice">练习</a></td></tr>
+<tr data-id="ccdv-p" data-cat="pro" data-count="28"><td class="num c-no">03</td><td class="c-name"><span class="name">Developer · 专业级<code>CCDV-P</code></span><span class="lvl">专业级</span></td><td class="c-who">资深工程师、SRE：在生产环境运行 Claude。</td><td class="num" data-th="模拟题">28</td><td class="num" data-th="参考限时">48 分钟</td><td class="num" data-th="考试费">$175</td><td class="num" data-th="正式题量">70 题 · 含多选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccdv-p&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccdv-p&amp;m=practice">练习</a></td></tr>
+<tr data-id="ccar-f" data-cat="base" data-count="32"><td class="num c-no">04</td><td class="c-name"><span class="name">Architect · 基础级<code>CCAR-F</code></span><span class="lvl">基础级</span></td><td class="c-who">解决方案架构师：设计生产级 Claude 应用。</td><td class="num" data-th="模拟题">32</td><td class="num" data-th="参考限时">64 分钟</td><td class="num" data-th="考试费">$125</td><td class="num" data-th="正式题量">60 题 · 含多选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccar-f&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccar-f&amp;m=practice">练习</a></td></tr>
+<tr data-id="ccar-p" data-cat="pro" data-count="28"><td class="num c-no">05</td><td class="c-name"><span class="name">Architect · 专业级<code>CCAR-P</code></span><span class="lvl">专业级</span></td><td class="c-who">资深架构师：企业级规模的设计与治理。</td><td class="num" data-th="模拟题">28</td><td class="num" data-th="参考限时">48 分钟</td><td class="num" data-th="考试费">$175</td><td class="num" data-th="正式题量">70 题 · 单选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=ccar-p&amp;m=exam">开始考试</a><a class="btn sm" href="./exam.html?e=ccar-p&amp;m=practice">练习</a></td></tr>
+<tr data-id="partner-cc" data-cat="badge" data-count="3"><td class="num c-no">06</td><td class="c-name"><span class="name">Partner Badge · Claude Code<code>Partner</code></span><span class="lvl">徽章</span></td><td class="c-who">顾问：给客户交付 Claude Code 落地项目。</td><td class="num" data-th="模拟题">3</td><td class="num" data-th="参考限时">不限时</td><td class="num" data-th="考试费">免费</td><td class="num" data-th="正式题量">34 题 · 含多选</td><td class="c-last" data-th="上次成绩"><span class="muted">未做过</span></td><td class="c-act"><a class="btn sm pri" href="./exam.html?e=partner-cc&amp;m=practice">练习</a></td></tr>
+<!-- build:catalog end -->
+      </tbody>
+    </table>
+    <p class="note">「上次成绩」只存在这台浏览器里，换设备或清缓存就没了。参考限时按正式考试每题约 1.7 分钟折算，正式考试时长都是 120 分钟。</p>
+
+    <h2 class="h2 hei" id="scoring">怎么算分</h2>
+    <table class="tbl need">
+      <thead><tr><th>模拟题</th><th>至少答对</th><th>对应正确率</th><th>估算量表分</th></tr></thead>
+      <tbody>
+<!-- build:need start -->
+<tr><td>32 题（CCAR-F）</td><td class="num">23</td><td class="num">72%</td><td class="num">747</td></tr>
+<tr><td>30 题（CCAO-F、CCDV-F）</td><td class="num">21</td><td class="num">70%</td><td class="num">730</td></tr>
+<tr><td>28 题（CCDV-P、CCAR-P）</td><td class="num">20</td><td class="num">71%</td><td class="num">743</td></tr>
+<!-- build:need end -->
+      </tbody>
+    </table>
+    <dl class="rules">
+      <dt>及格线</dt><dd>官方规定 100–1000 的量表分里 <b>720 及格</b>。官方没有公布原始正确率怎么换算成量表分。</dd>
+      <dt>这里的估算法</dt><dd>量表分 = 100 + 900 × 正确率。30 题答对 21 题就是 730，估算通过。它只是估算，和真实成绩会有出入。</dd>
+      <dt>考试模式</dt><dd>按正式考试的节奏倒计时，交卷后统一批改。中途刷新页面不会丢答案。</dd>
+      <dt>练习模式</dt><dd>不计时，每题选完立刻批改：答对有夸，答错给出正确答案和解析。</dd>
+      <dt>随机抽题</dt><dd>抽 10 题或 20 题时样本小，估算误差更大，成绩单上会标出来。</dd>
+    </dl>
+
+    <h2 class="h2 hei" id="eligibility">谁能考正式考试</h2>
+    <div class="notice"><ol>
+      <li>五门正式考试只有 <b>Claude Partner Network 成员组织</b>的员工能报名，用公司邮箱注册。企业加入该网络是免费的。</li>
+      <li>考试费每门 <b>$99 到 $175</b>，有效期 <b>12 个月</b>，按时续期有免费的续证评估。不在合作组织的，可以考 Claude Academy 的免费课程拿徽章。</li>
+      <li>考试 <b>120 分钟</b>，线上监考（OnVUE）或去 Pearson 考试中心。以场景型选择题为主，CCDV-P 和 CCAR-F 含多选题。</li>
+      <li>没过的重考间隔是 <b>14 天、30 天、90 天</b>，12 个月内每门最多考 4 次。</li>
+    </ol></div>
+    <p class="note">完整规则、各类合作折扣和 2026 年 12 月 7 日的考纲变更，见仓库的 <a href="https://github.com/Michaelooo/awesome-claude-certifications/blob/main/exam-rules.md" target="_blank" rel="noopener">exam-rules.md</a>（英文）。</p>
+  </div>
+</main>
+<footer class="foot">
+  <span>非官方社区整理，与 Anthropic 无关。题目是按公开考试大纲编写的原创模拟题，不是真题。</span>
+  <span>题目与事实译自 <a href="https://github.com/RitOnchain/awesome-claude-certifications" target="_blank" rel="noopener">awesome-claude-certifications</a>（@RitOnchain，文本 CC BY 4.0）。</span>
+</footer>
+<script>
+// build:js start
+// 首页：按类别筛选总表，并把这台浏览器里上一次的成绩批到对应的行上。成绩数据由答题页写入 localStorage。
+(function () {
+  "use strict";
+  var read = function (key) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+  };
+  var catalog = document.getElementById("catalog");
+  var total = +catalog.dataset.total;
+  var names = { all: "全部六项", base: "基础级", pro: "专业级", badge: "徽章" };
+  var done = 0;
+
+  for (var i = 0; i < catalog.tBodies[0].rows.length; i++) {
+    mark(catalog.tBodies[0].rows[i]);
+  }
+
+  function mark(row) {
+    var last = read("sheet:last:" + row.dataset.id);
+    if (!last || typeof last.correct !== "number" || typeof last.score !== "number") return;
+    done++;
+    var pass = last.score >= 720;
+    row.classList.add("on");
+    row.querySelector(".c-last").innerHTML =
+      '<span class="pen pen-note">' + last.correct + "/" + last.order.length + "</span>" +
+      '<span class="muted">估算 ' + last.score + "，" + (pass ? "通过" : "未通过") + "</span>";
+    row.querySelector(".c-act").innerHTML =
+      '<a class="btn sm pri" href="./exam.html?e=' + row.dataset.id + "&amp;m=" + (last.mode === "practice" ? "practice" : "exam") + '">再考一次</a>' +
+      '<a class="btn sm" href="./exam.html?e=' + row.dataset.id + '&amp;r=last">看错题</a>';
+  }
+
+  if (done) {
+    document.getElementById("sum").innerHTML = "已做过 <b>" + done + "</b> 门 · 共 <b>" + total + "</b> 题";
+    document.getElementById("sheet").insertAdjacentHTML("afterbegin", '<div class="stamp" aria-hidden="true">已批改</div>');
+  }
+
+  document.getElementById("filters").addEventListener("change", function (e) {
+    if (e.target.name !== "f") return;
+    var shown = 0;
+    var questions = 0;
+    for (var i = 0; i < catalog.tBodies[0].rows.length; i++) {
+      var row = catalog.tBodies[0].rows[i];
+      var show = e.target.value === "all" || row.dataset.cat === e.target.value;
+      row.hidden = !show;
+      if (show) { shown++; questions += +row.dataset.count; }
+    }
+    document.getElementById("subject").textContent = shown === catalog.tBodies[0].rows.length ? names.all : names[e.target.value];
+    document.getElementById("sum").innerHTML = "显示 <b>" + shown + "</b> 门 · 共 <b>" + questions + "</b> 题";
+  });
+})();
+// build:js end
+</script>
+</body>
+</html>
