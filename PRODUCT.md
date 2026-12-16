@@ -10,11 +10,11 @@ web
 
 ## Stack
 
-delegated: plain static HTML/CSS/JS with native ES modules and no build step, served from `site/` by GitHub Pages through a GitHub Actions workflow. Chosen for the brief's "static, simple, fastest possible" requirement; the user did not answer the stack and hosting question, so this is an inferred default.
+delegated: plain static HTML/CSS/JS with native ES modules, served from `site/` by GitHub Pages through a GitHub Actions workflow (`.github/workflows/pages.yml`). Chosen for the brief's "static, simple, fastest possible" requirement; the user did not answer the stack and hosting question, so this is an inferred default they later accepted by approving the built site. Nothing is built at deploy time: `scripts/build_questions.py`, `scripts/build_fonts.py` and `scripts/build_site.py` generate the question modules, the font subsets and the stamped pages ahead of time, and CI only runs their `--check` modes.
 
 ## Users
 
-Inferred from the brief (the audience question went unanswered). Chinese-speaking visitors who found the awesome-claude-certifications repository and want to practise for a Claude certification exam: engineers on the Developer and Architect tracks, business users on the Associate track, and consultants pursuing the Claude Code Partner Badge. Most arrive on a phone or a laptop with limited time, pick one category, and want to know where they stand.
+Inferred from the brief; the audience question went unanswered and the user later accepted the site as built. Chinese-speaking visitors who found the awesome-claude-certifications repository and want to practise for a Claude certification exam: engineers on the Developer and Architect tracks, business users on the Associate track, and consultants pursuing the Claude Code Partner Badge. Most arrive on a phone or a laptop with limited time, pick one category, and want to know where they stand.
 
 ## Product Purpose
 
@@ -35,12 +35,14 @@ Static hosting on GitHub Pages under a repository sub-path, so every asset path 
 - Inferred (mode question unanswered): two modes. Exam mode is timed and shows results after submit; practice mode shows instant per-question feedback.
 - Scoring: raw accuracy mapped to a 100–1000 scaled score by a linear estimate (100 + 900 × accuracy); 720 passes. Always labelled as an estimate, never as the official algorithm. Inferred (scoring question unanswered).
 - Results include per-domain accuracy, an enthusiastic line of praise for each correct answer (the user asked for a "舔狗" voice), and for each wrong answer the correct option, the reason, and a copy-ready agent prompt.
-- Undecided: whether results persist across reloads (default: no persistence beyond the session).
+- Storage is local to the browser only. An exam in progress lives in sessionStorage and resumes after a reload; a saved session whose question numbers no longer exist is discarded. The last result per exam and the mode and question-count settings live in localStorage, which is how the homepage marks the last score in red pen. "Abandon" in the submit dialog clears the session without recording a result.
 - Never claim to be official; never present practice items as real exam items; the repository's unofficial notice must appear.
 
 ## Brand Commitments
 
-- The site is the Chinese practice-exam companion to awesome-claude-certifications. Site name undecided; working title "Claude 认证刷题".
+- The site is the Chinese practice-exam companion to awesome-claude-certifications, named "Claude 认证模拟答题卡".
+- Visual world, chosen by the user on the impeccable decision page on 2026-12-16: a standardised answer sheet graded in red pen ("答题卡与红笔"). White paper on a graphite-grey desk, black printed rules, a heavy printed gothic for titles, pencil-filled bubbles, and red reserved for grading marks. Recorded in `DESIGN.md`.
+- Homepage structure: the printed master table, which is the sketch the user picked. The second decision round (three alternative structures) went unanswered; the user reviewed the built site the same day and accepted it.
 - Voice: Simplified Chinese, plain and warm. Praise for correct answers is deliberately over-the-top and affectionate; wrong-answer analysis stays precise and never scolds.
 
 ## Evidence on Hand

@@ -1,0 +1,345 @@
+{
+ "schemaVersion": 2,
+ "generatedAt": "2026-12-16T11:24:20+00:00",
+ "title": "Design System: Claude 认证模拟答题卡",
+ "extensions": {
+  "colorMeta": {
+   "paper": {
+    "role": "neutral",
+    "displayName": "纸白 Paper",
+    "canonical": "#ffffff",
+    "tonalRamp": [
+     "#383838",
+     "#666666",
+     "#999999",
+     "#d1d1d1",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff"
+    ]
+   },
+   "desk": {
+    "role": "neutral",
+    "displayName": "桌面 Desk",
+    "canonical": "#d9dad7",
+    "tonalRamp": [
+     "#30302f",
+     "#575756",
+     "#828381",
+     "#b2b3b0",
+     "#d9dad7",
+     "#e6e7e5",
+     "#f2f2f1",
+     "#fafbfa"
+    ]
+   },
+   "tint": {
+    "role": "neutral",
+    "displayName": "底色带 Tint",
+    "canonical": "#f1f2f0",
+    "tonalRamp": [
+     "#353535",
+     "#606160",
+     "#919190",
+     "#c6c6c5",
+     "#f1f2f0",
+     "#f6f7f5",
+     "#fafafa",
+     "#fdfdfd"
+    ]
+   },
+   "ink": {
+    "role": "neutral",
+    "displayName": "墨 Ink",
+    "canonical": "#171715",
+    "tonalRamp": [
+     "#050505",
+     "#090908",
+     "#0e0e0d",
+     "#131311",
+     "#171715",
+     "#686867",
+     "#aeaead",
+     "#e3e3e3"
+    ]
+   },
+   "ink-2": {
+    "role": "neutral",
+    "displayName": "次要墨 Ink-2",
+    "canonical": "#4b4b46",
+    "tonalRamp": [
+     "#10100f",
+     "#1e1e1c",
+     "#2d2d2a",
+     "#3e3e39",
+     "#4b4b46",
+     "#8a8a87",
+     "#c0c0be",
+     "#e9e9e9"
+    ]
+   },
+   "graphite": {
+    "role": "neutral",
+    "displayName": "石墨 Graphite",
+    "canonical": "#6b6b64",
+    "tonalRamp": [
+     "#181816",
+     "#2b2b28",
+     "#40403c",
+     "#585852",
+     "#6b6b64",
+     "#9f9f9a",
+     "#cbcbc9",
+     "#ededec"
+    ]
+   },
+   "rule": {
+    "role": "neutral",
+    "displayName": "印刷线 Rule",
+    "canonical": "#cdcfcc",
+    "tonalRamp": [
+     "#2d2e2d",
+     "#525352",
+     "#7b7c7a",
+     "#a8aaa7",
+     "#cdcfcc",
+     "#dee0de",
+     "#eeeeed",
+     "#f9f9f9"
+    ]
+   },
+   "rule-2": {
+    "role": "neutral",
+    "displayName": "控件线 Rule-2",
+    "canonical": "#8f918c",
+    "tonalRamp": [
+     "#1f201f",
+     "#393a38",
+     "#565754",
+     "#757773",
+     "#8f918c",
+     "#b6b8b4",
+     "#d8d8d7",
+     "#f2f2f1"
+    ]
+   },
+   "pencil": {
+    "role": "neutral",
+    "displayName": "铅芯 Pencil",
+    "canonical": "#2b2b28",
+    "tonalRamp": [
+     "#090909",
+     "#111110",
+     "#1a1a18",
+     "#232321",
+     "#2b2b28",
+     "#757573",
+     "#b5b5b4",
+     "#e6e6e5"
+    ]
+   },
+   "red": {
+    "role": "primary",
+    "displayName": "红笔 Red",
+    "canonical": "#c9281a",
+    "tonalRamp": [
+     "#2c0906",
+     "#50100a",
+     "#791810",
+     "#a52115",
+     "#c9281a",
+     "#dc736a",
+     "#ecb4af",
+     "#f9e5e4"
+    ]
+   }
+  },
+  "typographyMeta": {
+   "display": {
+    "displayName": "Display",
+    "purpose": "每页唯一的大标题。"
+   },
+   "headline": {
+    "displayName": "Headline",
+    "purpose": "区块标题。"
+   },
+   "button-label": {
+    "displayName": "Button label",
+    "purpose": "主按钮文字。"
+   },
+   "body": {
+    "displayName": "Body",
+    "purpose": "题干、选项、说明。"
+   },
+   "label": {
+    "displayName": "Label",
+    "purpose": "代码、题号、计时、数字。"
+   },
+   "pen": {
+    "displayName": "Pen",
+    "purpose": "红笔批改：分数、评语、勾叉旁的批注。"
+   },
+   "note": {
+    "displayName": "Note",
+    "purpose": "宋体印刷说明。"
+   }
+  },
+  "shadows": [],
+  "motion": [
+   {
+    "name": "pencil-fill",
+    "value": "transform .12s ease-out",
+    "purpose": "选中时圆圈里的铅芯点出现。"
+   },
+   {
+    "name": "question-enter",
+    "value": "rise .12s ease-out",
+    "purpose": "换题时题目块上浮 6px 淡入。"
+   },
+   {
+    "name": "verdict-ring",
+    "value": "draw .7s .25s cubic-bezier(.2,.7,.2,1) forwards",
+    "purpose": "成绩单上红圈画出「通过 / 未通过」，整站唯一一段主动画。"
+   }
+  ],
+  "breakpoints": [
+   {
+    "name": "catalog",
+    "value": "1000px"
+   },
+   {
+    "name": "exam",
+    "value": "960px"
+   },
+   {
+    "name": "facts",
+    "value": "800px"
+   },
+   {
+    "name": "phone",
+    "value": "640px"
+   },
+   {
+    "name": "narrow",
+    "value": "480px"
+   }
+  ]
+ },
+ "components": [
+  {
+   "name": "Primary button",
+   "kind": "button",
+   "refersTo": "button-primary",
+   "description": "主按钮：黑墨实心，黑体字。",
+   "html": "<button class=\"ds-btn-primary\">开始答题</button>",
+   "css": ".ds-root{font:16px/1.7 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;color:#171715;background:#d9dad7;padding:24px} .ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:1.5px solid #171715;background:#171715;color:#ffffff;font:900 15px/1 Hei, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;letter-spacing:.06em;cursor:pointer} .ds-btn-primary:hover{background:#000} .ds-btn-primary:focus-visible{outline:2px solid #171715;outline-offset:2px} .ds-btn-primary[disabled]{background:#f1f2f0;border-color:#cdcfcc;color:#6b6b64;cursor:not-allowed}"
+  },
+  {
+   "name": "Secondary button",
+   "kind": "button",
+   "refersTo": "button-secondary",
+   "description": "次按钮：黑墨描边。",
+   "html": "<button class=\"ds-btn-secondary\">上一题</button>",
+   "css": ".ds-root{font:16px/1.7 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;color:#171715;background:#d9dad7;padding:24px} .ds-btn-secondary{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid #171715;background:#ffffff;color:#171715;font:600 14px/1 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;cursor:pointer} .ds-btn-secondary:hover{background:#f1f2f0} .ds-btn-secondary:focus-visible{outline:2px solid #171715;outline-offset:2px}"
+  },
+  {
+   "name": "Bubble option",
+   "kind": "input",
+   "refersTo": "bubble",
+   "description": "选项行：圆圈、字母、文字；原生单选控件。",
+   "html": "<label class=\"ds-opt\"><input type=\"radio\" name=\"ds-q\"><i class=\"ds-bubble\"></i><span class=\"ds-opt-l\">A</span><span>对 429 和过载错误用指数退避重试</span></label>",
+   "css": ".ds-root{font:16px/1.7 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;color:#171715;background:#d9dad7;padding:24px} .ds-opt{position:relative;display:grid;grid-template-columns:18px 20px 1fr;gap:12px;align-items:start;padding:12px;border:1.5px solid transparent;cursor:pointer;line-height:1.65} .ds-opt:hover{background:#f1f2f0} .ds-opt:has(input:checked){border-color:#171715;background:#f1f2f0} .ds-opt:focus-within{outline:2px solid #171715;outline-offset:2px} .ds-opt input{position:absolute;width:1px;height:1px;opacity:0;clip-path:inset(50%)} .ds-opt-l{font:600 14px/1.65 ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;color:#4b4b46}"
+  },
+  {
+   "name": "Bubble",
+   "kind": "custom",
+   "refersTo": "bubble",
+   "description": "2B 铅笔填涂的圆圈。",
+   "html": "<i class=\"ds-bubble\"></i> <i class=\"ds-bubble ds-on\"></i>",
+   "css": ".ds-root{font:16px/1.7 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;color:#171715;background:#d9dad7;padding:24px} .ds-bubble{display:inline-grid;place-items:center;width:18px;height:18px;border:1.5px solid #171715;border-radius:50%;background:#ffffff;vertical-align:middle} .ds-bubble::after{content:'';width:10px;height:10px;border-radius:50%;background:#2b2b28;transform:scale(0);transition:transform .12s ease-out} .ds-opt input:checked~.ds-bubble::after,.ds-bubble.ds-on::after{transform:scale(1)}"
+  },
+  {
+   "name": "Segmented bubbles",
+   "kind": "input",
+   "description": "筛选和设置用的分段单选。",
+   "html": "<div class=\"ds-seg\"><label><input type=\"radio\" name=\"ds-f\" checked><i class=\"ds-bubble\"></i>全部<span class=\"ds-seg-n\">6</span></label><label><input type=\"radio\" name=\"ds-f\"><i class=\"ds-bubble\"></i>基础级<span class=\"ds-seg-n\">3</span></label></div>",
+   "css": ".ds-root{font:16px/1.7 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;color:#171715;background:#d9dad7;padding:24px} .ds-seg{display:flex;flex-wrap:wrap;gap:8px} .ds-seg label{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1.5px solid #171715;font-size:14px;cursor:pointer;background:#ffffff} .ds-seg label:hover{background:#f1f2f0} .ds-seg label:has(input:checked){background:#171715;color:#ffffff} .ds-seg label:has(input:checked) .ds-bubble{border-color:#ffffff;background:transparent} .ds-seg label:has(input:checked) .ds-bubble::after{background:#ffffff;transform:scale(1)} .ds-seg label:has(input:focus-visible){outline:2px solid #171715;outline-offset:2px} .ds-seg input{position:absolute;width:1px;height:1px;opacity:0;clip-path:inset(50%)} .ds-seg-n{font:500 12px/1 ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;color:#6b6b64}"
+  },
+  {
+   "name": "Sheet",
+   "kind": "custom",
+   "refersTo": "sheet",
+   "description": "答题卡纸面：外框、四角定位点、字段行。",
+   "html": "<div class=\"ds-sheet\"><div class=\"ds-fields\"><span><b>科目</b>CCDV-F</span><span><b>及格线</b><span class=\"ds-pen ds-pen-num\">720</span> / 1000</span><div class=\"ds-stamp\">已批改</div></div></div>",
+   "css": ".ds-root{font:16px/1.7 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;color:#171715;background:#d9dad7;padding:24px} .ds-sheet{position:relative;max-width:1120px;padding:28px 40px 32px;border:1.5px solid #171715;background:linear-gradient(#171715,#171715) left top/9px 9px no-repeat,linear-gradient(#171715,#171715) right top/9px 9px no-repeat,linear-gradient(#171715,#171715) left bottom/9px 9px no-repeat,linear-gradient(#171715,#171715) right bottom/9px 9px no-repeat,#ffffff} .ds-fields{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-end;padding-bottom:14px;border-bottom:1.5px solid #171715;font-size:13px} .ds-fields>span{display:flex;gap:8px;align-items:baseline;min-width:112px;padding:0 40px 3px 0;border-bottom:1px solid #171715} .ds-fields b{font-weight:400;color:#4b4b46}"
+  },
+  {
+   "name": "Stamp",
+   "kind": "custom",
+   "description": "已批改印章：留在字段行末尾，不压字。",
+   "html": "<div class=\"ds-stamp\">已批改</div>",
+   "css": ".ds-root{font:16px/1.7 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;color:#171715;background:#d9dad7;padding:24px} .ds-stamp{display:inline-block;flex:none;align-self:center;margin:0 8px 0 auto;font:900 14px/1 Hei, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;letter-spacing:.3em;color:#c9281a;border:2.5px solid #c9281a;padding:8px 8px 8px 12px;transform:rotate(-7deg)}"
+  },
+  {
+   "name": "Red pen",
+   "kind": "custom",
+   "description": "红笔：分数与勾叉。",
+   "html": "<div><span class=\"ds-pen ds-pen-score\">730</span><span style=\"font-size:18px;color:#4b4b46\"> / 1000</span></div><p class=\"ds-pen\">这题你都会，我直接原地转圈。<svg class=\"ds-mark\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M5 19c3 .6 5.6 3.2 7.6 7.4C16.4 18 22 10.6 28 5.6\"/></svg></p>",
+   "css": ".ds-root{font:16px/1.7 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;color:#171715;background:#d9dad7;padding:24px} .ds-pen{font-family:Pen, 'Songti SC', 'STSong', 'SimSun', serif;font-weight:400;color:#c9281a;line-height:1.25} .ds-pen-num{font-size:22px;line-height:1} .ds-pen-score{display:inline-block;font-size:96px;line-height:.95;transform:rotate(-3deg);transform-origin:55% 60%} .ds-mark{display:inline-block;width:22px;height:22px;color:#c9281a;vertical-align:-4px} .ds-mark path{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}"
+  },
+  {
+   "name": "Answer-sheet cell",
+   "kind": "custom",
+   "description": "答题卡格：当前、已答、标记三种状态。",
+   "html": "<button class=\"ds-cell ds-cur\">1</button> <button class=\"ds-cell ds-done\">2</button> <button class=\"ds-cell ds-flag\">3</button> <button class=\"ds-cell\">4</button>",
+   "css": ".ds-root{font:16px/1.7 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;color:#171715;background:#d9dad7;padding:24px} .ds-cell{position:relative;aspect-ratio:1;width:44px;display:grid;place-items:center;padding:0;border:1.5px solid #8f918c;background:#ffffff;color:#4b4b46;font:500 14px/1 ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;cursor:pointer} .ds-cell:hover{border-color:#171715;color:#171715} .ds-done{border-color:#171715;color:#171715} .ds-done::after{content:'';position:absolute;right:3px;bottom:3px;width:7px;height:7px;border-radius:50%;background:#2b2b28} .ds-flag::before{content:'';position:absolute;left:0;top:0;border-left:7px solid #171715;border-bottom:7px solid transparent} .ds-cur{outline:2px solid #171715;outline-offset:2px} .ds-cell:focus-visible{outline:2px solid #171715;outline-offset:2px}"
+  },
+  {
+   "name": "Printed table",
+   "kind": "custom",
+   "description": "印刷表格：表头压黑线，行间印刷线。",
+   "html": "<table class=\"ds-tbl\"><thead><tr><th>考试</th><th>模拟题</th></tr></thead><tbody><tr><td>Developer · 基础级</td><td class=\"ds-num\">30</td></tr><tr class=\"ds-row-on\"><td>Architect · 基础级</td><td class=\"ds-num\">32</td></tr></tbody></table>",
+   "css": ".ds-root{font:16px/1.7 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;color:#171715;background:#d9dad7;padding:24px} .ds-tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums} .ds-tbl th{padding:10px;text-align:left;font:600 12px/1.4 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;color:#6b6b64;border-bottom:1.5px solid #171715;white-space:nowrap} .ds-tbl td{padding:12px 10px;vertical-align:top;border-bottom:1px solid #cdcfcc} .ds-tbl .ds-num{text-align:right;font-family:ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;font-size:13px} .ds-row-on td{background:#f1f2f0}"
+  }
+ ],
+ "narrative": {
+  "northStar": "批改过的答题卡（The Marked Answer Sheet）",
+  "overview": "一位考生坐在桌前，面前是一张印好的白纸：黑墨印的表格外框、四角定位点、下划线字段、带圆圈的选项格。他用 2B 铅笔把圆圈涂黑，交卷，老师用红笔在纸上打勾打叉、写分数、画圈。网站就是这张纸：所有内容都落在纸面上，纸压在石墨灰的桌面上，唯一的颜色是那支红笔。\n\n它拒绝的是刷题 App 的那套语言：没有圆角卡片、没有强调色按钮、没有徽章和积分、没有渐变和阴影，也不走米白纸面配衬线大标题的编辑风。层级只靠三样东西表达：线的粗细、字的重轻、格子。\n\n读取场景决定了它是浅色：考生在灯下读 30 到 60 分钟的短句，白底黑字的对比最高。红笔只做一件事，批改。所以分数、勾叉、评语、及格线 720 是红的，按钮、链接、计时器永远不是。",
+  "keyCharacteristics": [
+   "颜色只有四个来源：白纸、黑墨、石墨灰、红笔",
+   "全是直角；唯一的圆是铅笔填涂的圆圈",
+   "标题是厚重的印刷黑体，批改是手写楷书，正文用系统字体",
+   "不做任何假装的材质：没有阴影、纹理、颗粒",
+   "数字一律等宽，像印刷表格里那样对位"
+  ],
+  "rules": [
+   {
+    "name": "The 唯一的一支红笔 Rule",
+    "body": "红色只出现在批改笔迹上。凡是用户要去点的东西，永远不用红；需要表示紧急（例如最后五分钟），用黑底反白。",
+    "section": "colors"
+   },
+   {
+    "name": "The 纸面规则 Rule",
+    "body": "内容只落在带印刷外框和四角定位点的纸面上，纸外只有桌面。不加阴影、不加纹理，层次全靠桌面的灰。",
+    "section": "elevation"
+   }
+  ],
+  "dos": [
+   "Do 把红色留给批改笔迹：分数、勾叉、评语、及格线、印章，别的一律不用 #c9281a。",
+   "Do 让所有内容待在答题卡纸面（#ffffff）上，纸外只有桌面色 #d9dad7。",
+   "Do 用线、字重和格子表达层级：外框和表头线 1.5px #171715，行线 1px #cdcfcc，可点格子的边框 1px #8f918c。",
+   "Do 给数字用等宽字体（题号、计时、分数、表格里的数）。",
+   "Do 把勾叉画成 SVG 描边（3.4px，圆头），不用字符或表情。",
+   "Do 在每一张成绩单上写明量表分是估算、题目不是真题。"
+  ],
+  "donts": [
+   "Don't 给任何东西加阴影、模糊、渐变、纸纹或颗粒。",
+   "Don't 用圆角（圆圈填涂格除外）、胶囊按钮或单侧色条。",
+   "Don't 在标题上方加眉标题，给区块编号，或做同尺寸的图标卡片网格。",
+   "Don't 用系统字体充当标题或红笔：标题必须是 Hei 子集，红笔必须是 Pen 子集。",
+   "Don't 伪造成绩：首页的红笔只能写这台浏览器里真实做过的分数，没做过就写「未做过」。",
+   "Don't 把可点的东西做成只有颜色之分：状态要同时有形状（勾、叉、铅点、折角）和文字。"
+  ]
+ }
+}
