@@ -43,6 +43,8 @@ Static hosting on GitHub Pages under a repository sub-path, so every asset path 
 - The site is the Chinese practice-exam companion to awesome-claude-certifications, named "Claude 认证模拟答题卡".
 - Visual world, chosen by the user on the impeccable decision page on 2026-12-16: a standardised answer sheet graded in red pen ("答题卡与红笔"). White paper on a graphite-grey desk, black printed rules, a heavy printed gothic for titles, pencil-filled bubbles, and red reserved for grading marks. Recorded in `DESIGN.md`.
 - Homepage structure: the printed master table, which is the sketch the user picked. The second decision round (three alternative structures) went unanswered; the user reviewed the built site the same day and accepted it.
+- The unofficial notice in the header reads "非官方出品 · 模拟题，非真题". The earlier wording "非官方 · 原创模拟题" was read by the user as "非原创题库" (a non-original question bank); do not bring it back.
+- The repository link (https://github.com/Michaelooo/awesome-claude-certifications) is always reachable: a GitHub button in the homepage header, the full address in the homepage footer, and links on the exam page.
 - Voice: Simplified Chinese, plain and warm. Praise for correct answers is deliberately over-the-top and affectionate; wrong-answer analysis stays precise and never scolds.
 
 ## Evidence on Hand

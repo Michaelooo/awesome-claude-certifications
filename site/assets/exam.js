@@ -147,6 +147,7 @@ function setup() {
     </ol></div>
     <details><summary>${ui.hei.headings[1]}</summary>${exam.domains.length ? domainTable() : "<p class='note'>这项评估按课程划分，官方没有公布领域权重。</p>"}</details>
     <p class="note">报名前提：${esc(exam.prereq)}</p>
+    <p class="note">题目原文、评分规则和本站源码都在 <a href="${repo}" target="_blank" rel="noopener">GitHub 仓库</a>，发现错误欢迎提 Issue。</p>
     </section>
   </div>`;
   syncTimerSet(mode);

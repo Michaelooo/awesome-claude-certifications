@@ -40,11 +40,61 @@ typography:
     fontSize: "13px"
     fontWeight: 500
     lineHeight: 1
+  stem:
+    fontFamily: "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: 1.75
+  title:
+    fontFamily: "Hei, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif"
+    fontSize: "20px"
+    fontWeight: 900
+    lineHeight: 1.15
+  pen-xl:
+    fontFamily: "Pen, 'Songti SC', 'STSong', 'SimSun', serif"
+    fontSize: "40px"
+    fontWeight: 400
+    lineHeight: 1.25
   pen:
     fontFamily: "Pen, 'Songti SC', 'STSong', 'SimSun', serif"
     fontSize: "26px"
     fontWeight: 400
     lineHeight: 1.25
+  pen-line:
+    fontFamily: "Pen, 'Songti SC', 'STSong', 'SimSun', serif"
+    fontSize: "22px"
+    fontWeight: 400
+    lineHeight: 1.3
+  pen-verdict:
+    fontFamily: "Pen, 'Songti SC', 'STSong', 'SimSun', serif"
+    fontSize: "88px"
+    fontWeight: 400
+    lineHeight: 1.1
+  pen-score:
+    fontFamily: "Pen, 'Songti SC', 'STSong', 'SimSun', serif"
+    fontSize: "96px"
+    fontWeight: 400
+    lineHeight: 0.95
+  pen-score-narrow:
+    fontFamily: "Pen, 'Songti SC', 'STSong', 'SimSun', serif"
+    fontSize: "56px"
+    fontWeight: 400
+    lineHeight: 0.95
+  control:
+    fontFamily: "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.65
+  small:
+    fontFamily: "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.6
+  micro:
+    fontFamily: "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: 1.4
   note:
     fontFamily: "'Songti SC', 'STSong', 'SimSun', 'Noto Serif CJK SC', 'Source Han Serif SC', serif"
     fontSize: "14px"
@@ -146,12 +196,21 @@ components:
 
 ### Hierarchy
 
-- **Display**（900，32px（窄屏 24px），行高 1.3，字距 0.005em）：每页只有一个：首页的大标题、设置页的考试名、成绩单的「成绩单」。
+- **Display**（900，32px（窄屏最小 22px），行高 1.3，字距 0.005em）：每页只有一个：首页的大标题、设置页的考试名、成绩单的「成绩单」。
 - **Headline**（900，18px，行高 1.4）：区块标题：怎么考、注意事项、各领域正确率、逐题批改。
 - **Button label**（900，15px，行高 1，字距 0.06em）：主按钮：开始答题、下一题、交卷、再考一次。
-- **Body**（400，16px，行高 1.7）：题干 18px、选项和说明 15 到 16px；单行不超过 44 个汉字。
-- **Label**（500，13px，行高 1，等宽）：考试代码、题号、倒计时、表格里的数字，全部等宽数位。
-- **Pen**（400，26px 起，行高 1.25，手写楷书）：分数最大 96px 并略微倾斜；勾叉是 3.4px 圆头描边的自绘 SVG，不用字符。
+- **Title**（900，20px，行高 1.15）：顶栏的站名；也是信息格里数字的字号（600 字重）。
+- **Stem**（400，18px，行高 1.75）：题干。
+- **Body**（400，16px，行高 1.7）：首页引言、复习区的题干；单行不超过 44 个汉字。
+- **Control**（400，15px，行高 1.65）：选项文字、次按钮、说明、成绩单上的解析。
+- **Small**（400，14px，行高 1.6）：表格正文、「适合谁」、考点标签以外的短说明。
+- **Label**（500，13px，行高 1，等宽）：考试代码、题号、倒计时、表格里的数字，全部等宽数位；也是小注的字号。
+- **Micro**（400，12px，行高 1.4）：字段标签、表头、图例、提示语、印章。
+- **Pen XL**（400，40px（窄屏最小 26px），行高 1.25，手写楷书）：全对时那句夸奖。
+- **Pen**（400，26px，行高 1.25，手写楷书）：分数旁的「24/30」、练习模式的即时夸奖、「优先复习」。
+- **Pen line**（400，22px，行高 1.3，手写楷书）：逐题批改里每道对题的一句夸、成绩单的评语（窄屏 22px，宽屏到 26px）；字段行里的及格线 720。
+- **Pen score**（400，96px（窄屏 56px），行高 0.95，倾斜 3 度，手写楷书）：成绩单的大分数。
+- **Pen verdict**（400，88px（窄屏最小 56px），倾斜 4 度，手写楷书）：被红圈围住的「通过 / 未通过」。勾叉是 3.4px 圆头描边的自绘 SVG，不用字符。
 - **Note**（400，14px，行高 1.85，宋体）：只用于「注意事项」「谁能考正式考试」这类印刷说明，用中文数字编号。
 
 ## Layout

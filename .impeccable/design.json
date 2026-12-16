@@ -1,6 +1,6 @@
 {
  "schemaVersion": 2,
- "generatedAt": "2026-12-16T11:24:20+00:00",
+ "generatedAt": "2026-12-16T11:48:19+00:00",
  "title": "Design System: Claude 认证模拟答题卡",
  "extensions": {
   "colorMeta": {
@@ -167,6 +167,46 @@
    "button-label": {
     "displayName": "Button label",
     "purpose": "主按钮文字。"
+   },
+   "title": {
+    "displayName": "Title",
+    "purpose": "站名和信息格里的数字。"
+   },
+   "stem": {
+    "displayName": "Stem",
+    "purpose": "题干。"
+   },
+   "control": {
+    "displayName": "Control",
+    "purpose": "选项、次按钮、解析。"
+   },
+   "small": {
+    "displayName": "Small",
+    "purpose": "表格正文和短说明。"
+   },
+   "micro": {
+    "displayName": "Micro",
+    "purpose": "字段标签、表头、图例。"
+   },
+   "pen-xl": {
+    "displayName": "Pen XL",
+    "purpose": "全对时的夸奖。"
+   },
+   "pen-line": {
+    "displayName": "Pen line",
+    "purpose": "逐题的夸奖与评语。"
+   },
+   "pen-verdict": {
+    "displayName": "Pen verdict",
+    "purpose": "被红圈围住的通过 / 未通过。"
+   },
+   "pen-score": {
+    "displayName": "Pen score",
+    "purpose": "成绩单的大分数。"
+   },
+   "pen-score-narrow": {
+    "displayName": "Pen score (narrow)",
+    "purpose": "窄屏上的大分数。"
    },
    "body": {
     "displayName": "Body",
