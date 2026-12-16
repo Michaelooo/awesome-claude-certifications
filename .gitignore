@@ -5,3 +5,6 @@ __pycache__/
 .impeccable/mocks/
 .impeccable/questions/
 .impeccable/decision-*.json
+
+# 构建字体子集用的源字体（约 24MB），build_fonts.py 会自动下载
+.font-cache/

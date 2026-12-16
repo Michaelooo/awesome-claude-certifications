@@ -14,17 +14,22 @@ Output: site/assets/*.woff2 and site/assets/fonts.css (inlined into the pages by
     python scripts/build_fonts.py          # (re)write the subsets (needs: pip install fonttools brotli)
     python scripts/build_fonts.py --check  # exit 1 when a subset is out of date (no fonttools needed)
 
-Source fonts, both SIL Open Font License 1.1, go to /tmp/fonts-src (override with --src):
+Source fonts (both SIL Open Font License 1.1) are downloaded once into the git-ignored
+.font-cache/ at the repository root; pass --src <dir> to use copies you already have:
   https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf
   https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/MaShanZheng-Regular.ttf
 """
-import json, pathlib, string, subprocess, sys
+import json, pathlib, string, subprocess, sys, urllib.request
 from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 OUT = SITE / "assets"
-SRC = pathlib.Path("/tmp/fonts-src")
+CACHE = ROOT / ".font-cache"
+SOURCES = {
+    "NotoSansSC-VF.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
+    "MaShanZheng-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/MaShanZheng-Regular.ttf",
+}
 
 # Text the script renders in the display voices, so the subsets carry it even before the page exists.
 EXTRA_HEI = set("开始考试练习再考一次看错题未做过已批改上次成绩")
@@ -111,8 +116,13 @@ def check():
     print("checked font subsets")
 
 
-def build(src=SRC):
+def build(src=CACHE):
     OUT.mkdir(parents=True, exist_ok=True)
+    for name, url in SOURCES.items():
+        if not (src / name).exists():
+            src.mkdir(parents=True, exist_ok=True)
+            print("downloading", name)
+            urllib.request.urlretrieve(url, src / name)
     text = glyph_text()
     for name, source, chars, weight in (("hei.woff2", "NotoSansSC-VF.ttf", text["hei"], 900),
                                         ("pen-core.woff2", "MaShanZheng-Regular.ttf", text["core"], None),
@@ -128,4 +138,4 @@ if __name__ == "__main__":
     if "--check" in sys.argv:
         check()
     else:
-        build(pathlib.Path(sys.argv[sys.argv.index("--src") + 1]) if "--src" in sys.argv else SRC)
+        build(pathlib.Path(sys.argv[sys.argv.index("--src") + 1]) if "--src" in sys.argv else CACHE)
